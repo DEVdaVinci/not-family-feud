@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Process, ProcessStartMode, ProcessException;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -221,7 +222,55 @@ class _HostState extends State<Host> {
     }
   }
 
+  static const onlineAddress = 'https://devdavinci.github.io/not-family-feud/';
+
+  Widget localRoster() => card([
+        title('Players in room', 22),
+        Text(
+            '${g.players.values.where((p) => p.online).length} connected · ${g.players.values.where((p) => p.online && p.ready).length} ready'),
+        if (room.pending > 0)
+          Text('${room.pending} connected · picking a team or watching'),
+        for (var i = 0; i < 2; i++) ...[
+          gap,
+          tag('${g.teams[i]}   /   ${g.members(i).length}'),
+          for (final id in g.members(i))
+            ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(g.players[id]!.name),
+                subtitle: Text(!g.players[id]!.online
+                    ? 'Offline'
+                    : g.players[id]!.ready
+                        ? 'Ready'
+                        : 'Not ready'),
+                leading: Icon(Icons.circle,
+                    size: 12, color: g.players[id]!.online ? mint : coral),
+                trailing: IconButton(
+                    tooltip: 'Remove',
+                    onPressed: () => room.remove(id),
+                    icon: const Icon(Icons.close)))
+        ]
+      ]);
+
   List<Widget> lobby() => [
+        if (room.urls.isNotEmpty) ...[localRoster(), gap],
+        if (defaultTargetPlatform == TargetPlatform.windows &&
+            room.urls.isEmpty) ...[
+          button('Host online in browser', () async {
+            try {
+              await Process.start('explorer.exe', [onlineAddress],
+                  mode: ProcessStartMode.detached);
+            } on ProcessException {
+              if (mounted) {
+                setState(
+                    () => failure = 'Open $onlineAddress in your browser.');
+              }
+            }
+          }, mint),
+          gap,
+          const Text(
+              'For mobile data or other networks, choose Host a game in your browser, then Connect phones.'),
+          gap,
+        ],
         if (defaultTargetPlatform == TargetPlatform.android &&
             room.urls.isEmpty) ...[
           button('Play online • Host or join', () async {
@@ -267,7 +316,7 @@ class _HostState extends State<Host> {
           button('Name teams', renameTeams, mint),
           gap,
           if (room.urls.isEmpty) ...[
-            button(waiting ? 'Starting room…' : 'Connect phones over Wi-Fi',
+            button(waiting ? 'Starting room…' : 'Local room • Same Wi-Fi only',
                 waiting ? null : connect, mint),
             if (failure != null)
               Text(failure!, style: const TextStyle(color: coral)),
@@ -338,26 +387,7 @@ class _HostState extends State<Host> {
                     const TextStyle(color: mint, fontWeight: FontWeight.bold))),
         gap,
         const Text(
-            'Scan or type the full address in Safari or Chrome. Use a trusted private network.'),
-        for (var i = 0; i < 2; i++) ...[
-          gap,
-          tag('${g.teams[i]}   /   ${g.members(i).length}'),
-          for (final id in g.members(i))
-            ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(g.players[id]!.name),
-                subtitle: Text(!g.players[id]!.online
-                    ? 'Offline'
-                    : g.players[id]!.ready
-                        ? 'Ready'
-                        : 'Waiting'),
-                leading: Icon(Icons.circle,
-                    size: 12, color: g.players[id]!.online ? mint : coral),
-                trailing: IconButton(
-                    tooltip: 'Remove',
-                    onPressed: () => room.remove(id),
-                    icon: const Icon(Icons.close)))
-        ]
+            'Local room • Connect to this laptop’s Wi-Fi and open the full address in Chrome or Safari. If it times out, check the selected network and the laptop firewall. Use Host online for mobile data.'),
       ]);
 
   List<Widget> poll() {

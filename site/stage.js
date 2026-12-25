@@ -328,6 +328,7 @@ function playSolo(s,box){
   button(box,'Skip a guess',()=>guess(true),'alt');
 }
 function drawHost(s){
+  drawRoster(s);
   const box=el('controls');
   box.replaceChildren();
   el('room').hidden=s.stage!=='lobby'||solo;
@@ -369,14 +370,6 @@ function drawHost(s){
     if(s.players.some(p=>p[3])){
       const label=s.practiceOpen?'Stop practice':s.practiceWinner?'Practice again':'Practice buzz';
       action(label,'practice',!s.practiceOpen,'alt');
-    }
-    if(s.players.length)put(box,'small','Tap a name to remove someone before play.');
-    for(const [id,name,team,online] of s.players){
-      button(box,name+' · '+s.teams[team]+(online?'':' · Offline')+' ×',()=>{
-        if(!confirm('Remove '+name+'?'))return;
-        for(const [conn,key] of connections)if(key===id)conn.close();
-        portraits.delete(id);move('remove',id);
-      },'alt');
     }
     return;
   }

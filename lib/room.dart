@@ -12,6 +12,7 @@ class Room extends ChangeNotifier {
   final _clients = <WebSocket, String>{};
   final _servers = <HttpServer>[];
   final urls = <String>[];
+  int get pending => _clients.values.where((id) => id.isEmpty).length;
   String _secret() =>
       base64Url.encode(List.generate(16, (_) => _random.nextInt(256)));
   late final String code = _secret().substring(0, 10);
@@ -83,6 +84,7 @@ class Room extends ChangeNotifier {
             onDone: () => _drop(socket),
             cancelOnError: true);
         _send(socket);
+        notifyListeners();
         return;
       } else {
         out.statusCode = 404;
@@ -147,7 +149,11 @@ class Room extends ChangeNotifier {
 
   void _drop(WebSocket socket) {
     final id = _clients.remove(socket);
-    if (_closed || id == null || id.isEmpty) return;
+    if (_closed || id == null) return;
+    if (id.isEmpty) {
+      notifyListeners();
+      return;
+    }
     game.disconnect(id);
     update();
   }

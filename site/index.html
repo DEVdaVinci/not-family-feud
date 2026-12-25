@@ -28,8 +28,8 @@
 <button id="openJoin" disabled><i>↗</i><span>Join a game<small>Enter the host’s room code</small></span></button>
 </section>
 <section id="joinPanel" hidden>
-<label for="code">Enter the room code</label>
-<input id="code" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Room code">
+<label for="code">Enter the room code or paste a room link</label>
+<input id="code" maxlength="240" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Room code">
 <button id="joinNow" class="mint" disabled>Join room</button>
 <button id="backHome" class="alt">Back to menu</button>
 </section>
@@ -64,6 +64,7 @@
 <div id="studio"></div>
 <div id="signal" role="status" aria-live="polite"></div>
 <!--PLAYER-->
+<section id="lobbyRoster" aria-live="polite" hidden></section>
 <section id="room" hidden></section>
 
 <section id="host"></section>
