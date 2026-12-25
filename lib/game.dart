@@ -56,6 +56,8 @@ class Game {
   int revision = 0, round = 0, team = 0, strikes = 0, bonus = 1, awarded = 0;
   int? firstPoints, winner;
   String? active, guess;
+  int? lastJudgment;
+  int judgmentNumber = 0;
   Board get board => rounds[round];
   int get bank =>
       shown.fold<int>(0, (v, i) => v + board.answers[i].points) * bonus;
@@ -156,6 +158,7 @@ class Game {
   }
 
   void _open() {
+    lastJudgment = null;
     strikes = 0;
     bonus = min(3, round + 1);
     shown.clear();
@@ -206,6 +209,8 @@ class Game {
                 shown.contains(index)))) return;
     guess = null;
     revision++;
+    lastJudgment = index ?? -1;
+    judgmentNumber++;
     if (index != null) shown.add(index);
     final points = index == null ? 0 : board.answers[index].points;
     if (stage == Stage.duel) {
@@ -233,6 +238,19 @@ class Game {
       _turn(Stage.steal, 1 - team);
     } else {
       _turn(Stage.play, team);
+    }
+  }
+
+  // Solo play grades typed guesses on the host. Advance without awarding
+  // points to either multiplayer team or fabricating a series of turns.
+  void advanceSolo() {
+    if (stage != Stage.buzz || players.isNotEmpty) return;
+    if (round + 1 == rounds.length) {
+      stage = Stage.finish;
+      revision++;
+    } else {
+      round++;
+      _open();
     }
   }
 
@@ -314,6 +332,13 @@ class Game {
       'buzz': canBuzz(id),
       'mine': active == id,
       'sent': guess != null,
+      'cast': [
+        for (final p in players.values) [p.name, p.team, p.online, p.ballot != null]
+      ],
+      'turn': players[active]?.name,
+      'side': team,
+      'judged': judgmentNumber,
+      'result': lastJudgment,
       'roster':
           players.values.map((p) => '${p.name} · ${teams[p.team]}').toList(),
       if (stage == Stage.poll)

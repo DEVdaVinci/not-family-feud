@@ -9,28 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <title>Poll Party</title>
 <style>
-/*CONTROLLER*/
-body{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(28px,env(safe-area-inset-bottom))}
-h1{font:900 clamp(36px,10vw,60px)/1.04 system-ui;letter-spacing:-.06em;margin:28px 0 16px}
-button,input,select{box-sizing:border-box;touch-action:manipulation}
-p{line-height:1.45}button.alt,button.alt+button{background:#312f58;color:#fff}
-button.mint{background:#6bdfcf}button.coral{background:#ff917f}
-#home,#host,#updates{padding:12px 0}
-#home label{color:#c9c8e9;font-weight:650}
-#code{width:100%;letter-spacing:.18em;text-transform:uppercase;font-weight:800}
-#qr{display:block;margin:12px auto;max-width:100%;border-radius:14px}
-#installHelp{background:#302e56;padding:16px;border-radius:16px}
-summary{font-weight:bold;padding:8px 0;cursor:pointer}
-#room{background:#302e56;padding:14px;border-radius:18px;text-align:center}
-#room strong{font-size:27px;letter-spacing:.16em;color:#ffda6c}
-#room p{margin:8px 0}
-#room button{min-height:44px;padding:9px}
-#room[hidden], [hidden]{display:none!important}
-select{font:inherit;border-radius:12px;background:#302e56;color:white;padding:12px;width:100%;margin:8px 0}
-#host h2{margin:12px 0}#host small{overflow-wrap:anywhere}
-#home img{width:56px;border-radius:18px}
-#problem{color:#ffac96}
-footer{padding:24px 0;color:#bdb9de;font-size:13px}
+/*ARENA*/
 </style>
 <script defer src="./app.js"></script>
 <script defer src="./game.js"></script>
@@ -38,28 +17,55 @@ footer{padding:24px 0;color:#bdb9de;font-size:13px}
 <body>
 <div id="updates" hidden><button id="apply">Update Poll Party</button></div>
 <section id="home">
-<img src="icon-192.png" alt="">
-<h1>Poll Party</h1>
-<p>Guess the crowd’s favorite answers. Play with two teams and one scorekeeper.</p>
-<button id="hostNow" disabled>Host a game</button>
-<label for="code">Joining someone? Enter their room code.</label>
-<input id="code" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Room code">
+<nav><button class="nav" id="profile"><span id="portrait"></span>My profile</button><button class="nav" id="settings" aria-label="Settings">⚙ Settings</button></nav>
+<section class="bill">
+<div class="wordmark"><h1>Poll<br><span>Party</span></h1><p>What did the crowd say?</p></div>
+<img class="presenter" src="presenter.webp" alt="Your game host">
+</section>
+<section class="menu" id="menu">
+<button id="launchSolo" disabled><i>★</i><span>Play solo<small>Three rounds on your own</small></span></button>
+<button id="hostNow" disabled><i>♛</i><span>Host a game<small>Invite players or play out loud</small></span></button>
+<button id="openJoin" disabled><i>↗</i><span>Join a game<small>Enter the host’s room code</small></span></button>
+</section>
+<section id="joinPanel" hidden>
+<label for="code">Enter the room code</label>
+<input id="code" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Room code">
 <button id="joinNow" class="mint" disabled>Join room</button>
+<button id="backHome" class="alt">Back to menu</button>
+</section>
 <p id="problem" role="alert">Loading the game…</p>
 <details id="installHelp"><summary>Install on your phone</summary>
 <p><b>iPhone</b> • Open in Safari, tap Share → Add to Home Screen, enable Open as Web App if offered, then tap Add.</p>
 <p><b>Android</b> • Open in Chrome, tap ⋮ → Add to Home screen → Install.</p>
-<button id="install" hidden>Install Poll Party</button>
 </details>
-<details><summary>How to play</summary>
+<button id="install" hidden>Install Poll Party</button>
+<p id="installStatus" role="status"></p>
+<details id="relaySettings">
+<summary>Connection help</summary>
+<p>If direct play fails, enter temporary TURN details from a trusted provider before hosting or joining. Try the host first. A player on a restricted network may also need a relay. These settings expire when you leave.</p>
+<label>TURN address<input id="turnUrl" type="text" autocomplete="off" placeholder="turns:relay.example.org:443?transport=tcp"></label>
+<label>Username<input id="turnUser" autocomplete="off"></label>
+<label>Temporary password<input id="turnPassword" type="password" autocomplete="off"></label>
+<button id="testTurn" class="alt">Test relay</button>
+<p id="turnResult" role="status"></p>
+</details>
+<details id="rules"><summary>How to play</summary>
+<p><b>Solo</b> • Type as many top answers as you can. Use a hint if you get stuck. You have three misses per round.</p>
+<p><b>Host</b> • Choose Connect phones to invite others. For an in-person game, keep score on one device and call out the guesses.</p>
+<p><b>Join</b> • Enter a room code, pick a nickname and tap a team. Your podium lights up on your turn.</p>
 <p>Keep the host screen private. A player from each team races to buzz. The best answer earns the choice to play or pass. Take turns guessing the remaining answers. Three misses give the other side a chance to steal.</p>
-<p>For a shared scoreboard, join the room and leave the nickname blank. Multiple phones need internet to connect through PeerJS and then exchange game data directly. Keep the host awake. For offline play, use one screen and answer out loud.</p>
+<p>Host a game, tap Connect phones, then share the code. Wait for everyone to join before starting. Players can buzz and send guesses from their own phones. Leave the nickname blank for a shared scoreboard.</p>
+<p>The host keeps the scores. Keep the host app open and awake for the whole game. Internet rooms use PeerJS to find one another. Some networks require a relay. Play out loud on one screen when offline.</p>
 <p>Rank earns points. Adapted FiveThirtyEight data under CC BY 4.0 and historical Gallup results. See each revealed board for its source.</p>
 </details>
 </section>
+<dialog id="pop"><form method="dialog"><button class="close" aria-label="Close" value="close">×</button></form><div id="inside"></div></dialog>
 <main id="game" hidden>
+<div id="studio"></div>
+<div id="signal" role="status" aria-live="polite"></div>
 <!--PLAYER-->
 <section id="room" hidden></section>
+
 <section id="host"></section>
 <button class="alt" id="leave">Leave game</button>
 </main>

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -193,6 +194,20 @@ class _HostState extends State<Host> {
               ])));
 
   List<Widget> lobby() => [
+        if (defaultTargetPlatform == TargetPlatform.android && room.urls.isEmpty) ...[
+          button('Play online • Host or join', () async {
+            try {
+              await const MethodChannel('poll_party/online').invokeMethod<void>('open');
+            } on PlatformException {
+              if (mounted) setState(() => failure = 'Could not start the online game.');
+            }
+          }, mint),
+          gap,
+          const Text('Online players can use different Wi-Fi networks or mobile data. Keep the host screen awake.'),
+          gap,
+          const Divider(),
+          gap,
+        ],
         tag('Two teams   /   One host'),
         gap,
         title('Think like the crowd.', 36),
