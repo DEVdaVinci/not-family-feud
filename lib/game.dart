@@ -37,7 +37,7 @@ class Player {
   Player(this.name, this.team);
   final String name;
   final int team;
-  bool online = true;
+  bool online = true, ready = false;
   List<String>? ballot;
 }
 
@@ -64,6 +64,27 @@ class Game {
   bool get playing => [Stage.duel, Stage.play, Stage.steal].contains(stage);
   List<String> members(int side) =>
       players.keys.where((id) => players[id]!.team == side).toList();
+  bool get allReady =>
+      members(0).isNotEmpty &&
+      members(1).isNotEmpty &&
+      players.values.every((p) => p.online && p.ready);
+
+  void disconnect(String id) {
+    final p = players[id];
+    if (p == null) return;
+    p.online = false;
+    if (stage == Stage.lobby) p.ready = false;
+  }
+
+  bool renameTeams(String left, String right) {
+    final names = [left.trim(), right.trim()];
+    if (stage != Stage.lobby ||
+        names.any((name) => name.isEmpty || name.length > 18) ||
+        names.first.toLowerCase() == names.last.toLowerCase()) return false;
+    teams.setAll(0, names);
+    return true;
+  }
+
   String? representative(int side) {
     final ids = members(side);
     for (var offset = 0; offset < ids.length; offset++) {
@@ -81,9 +102,7 @@ class Game {
       case Stage.poll:
         return 'Answer in private';
       case Stage.buzz:
-        final left = players[representative(0)]?.name ?? teams[0];
-        final right = players[representative(1)]?.name ?? teams[1];
-        return '$left vs $right • Buzz in!';
+        return 'Buzz in! First to buzz gets the opening guess.';
       case Stage.duel:
         return '$who • Opening guess';
       case Stage.choice:
@@ -120,7 +139,7 @@ class Game {
   }
 
   void poll(int count) {
-    if (stage != Stage.lobby || players.length < 2) return;
+    if (stage != Stage.lobby || !allReady) return;
     survey = (prompts.toList()..shuffle()).take(count).toList();
     stage = Stage.poll;
     revision++;
@@ -148,6 +167,7 @@ class Game {
   }
 
   void start(List<Board> selection) {
+    if (players.isNotEmpty && !allReady) return;
     if (selection.isEmpty || !(stage == Stage.lobby || stage == Stage.poll)) {
       return;
     }
@@ -170,10 +190,10 @@ class Game {
     revision++;
   }
 
-  void buzz(int side) {
+  void buzz(int side, {String? player}) {
     if (stage != Stage.buzz) return;
     team = side;
-    active = representative(team);
+    active = player ?? representative(team);
     stage = Stage.duel;
     revision++;
   }
@@ -269,6 +289,7 @@ class Game {
     stage = Stage.lobby;
     rounds = [];
     for (final p in players.values) {
+      p.ready = false;
       p.ballot = null;
     }
     scores.setAll(0, [0, 0]);
@@ -279,15 +300,16 @@ class Game {
     revision++;
   }
 
-  bool canBuzz(String id) =>
-      stage == Stage.buzz &&
-      players.containsKey(id) &&
-      representative(players[id]!.team) == id;
+  bool canBuzz(String id) => stage == Stage.buzz && players[id]?.online == true;
 
   bool submit(String id, Map message) {
     final p = players[id];
     if (p == null || !p.online || message['rev'] != revision) return false;
     final value = message['value'];
+    if (stage == Stage.lobby && value is bool) {
+      p.ready = value;
+      return true;
+    }
     if (stage == Stage.poll &&
         p.ballot == null &&
         value is List &&
@@ -299,7 +321,7 @@ class Game {
       return true;
     }
     if (canBuzz(id) && value == 'buzz') {
-      buzz(p.team);
+      buzz(p.team, player: id);
       return true;
     }
     if (active != id || value is! String) return false;
@@ -330,10 +352,13 @@ class Game {
       'name': p?.name,
       'team': p?.team,
       'buzz': canBuzz(id),
+      'isReady': p?.ready ?? false,
+      'allReady': allReady,
       'mine': active == id,
       'sent': guess != null,
       'cast': [
-        for (final p in players.values) [p.name, p.team, p.online, p.ballot != null]
+        for (final p in players.values)
+          [p.name, p.team, p.online, p.ballot != null, p.ready]
       ],
       'turn': players[active]?.name,
       'side': team,

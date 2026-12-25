@@ -110,7 +110,7 @@ function accept(conn){
   conn.on('error',drop);
   conn.on('open',()=>conn.send(JSON.stringify(playerView('',conn))));
   conn.on('data',raw=>{
-    if(!connections.has(conn)||typeof raw!=='string'||raw.length>(connections.get(conn)?4096:18000))return;
+    if(!connections.has(conn)||typeof raw!=='string'||raw.length>18000)return;
     let m;
     try{m=JSON.parse(raw)}catch{return}
     if(!m||typeof m!=='object')return;
@@ -134,8 +134,12 @@ function accept(conn){
       connections.set(conn,id);
       conn.send(JSON.stringify({token:id}));
     }else if(!window.command(JSON.stringify({op:'submit',id,value:m.value,rev:m.rev}))){
+      if(m.value==='buzz')return;
       warn('Turn changed. Check the board.');
       return;
+    }else if(m.value===true && validFace(m.face) && portraits.get(id)!==m.face){
+      portraits.set(id,m.face);
+      for(const client of connections.keys())client.portraitList=null;
     }
     update();
   });
@@ -200,6 +204,7 @@ function invite(){
   panel.replaceChildren();
   put(panel,'p','Connecting to the room service…');
   roomCode=makeCode();
+  draw();
   peer=new Peer(prefix+roomCode,connectionOptions(server));
   peer.on('connection',accept);
   peer.on('open',()=>{
@@ -207,7 +212,7 @@ function invite(){
     put(panel,'small',server?'Join with this code • Relay configured':'Join with this code');
     put(panel,'p','');
     put(panel,'strong',roomCode);
-    put(panel,'p','Send this code to your players. Wait for both teams before you start.');
+    put(panel,'p','Share the code or room link. Each player picks a team and taps Ready up.');
     const card=put(panel,'details','');
     put(card,'summary','Show QR code');
     const url=new URL('./',location.href);

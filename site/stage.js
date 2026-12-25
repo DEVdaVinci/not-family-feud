@@ -136,12 +136,23 @@ function setupMenu(){
 }
 window.getPortrait=()=>portrait;
 window.pickPlayer=field=>{
-  field.value=profileName;
+  if(field)field.value=profileName;
+  else if(state?.name){
+    const index=state.cast.findIndex(p=>p[0]===state.name);
+    if(validFace(remoteFaces[index]))portrait=remoteFaces[index];
+  }
   const panel=put(el('controls'),'div','','chooser');
   const pick=put(panel,'div','','preview');
-  const choose=n=>{portrait=n;pick.replaceChildren();face(pick,n)};
-  choose(portrait);
+  const choose=n=>{
+    portrait=n;
+    pick.replaceChildren();
+    face(pick,n);
+    for(const [i,b] of panel.querySelectorAll('.pic').entries()){
+      b.setAttribute('aria-pressed',String(i===n));
+    }
+  };
   avatars(panel,choose);
+  choose(portrait);
 };
 function playerView(id,conn){
   const s=read('view',id);
@@ -175,24 +186,25 @@ function podium(parent,s,side){
   const group=put(parent,'section','',side?'stand aqua':'stand red');
   const members=(s.cast||[]).map((p,i)=>[p,i]).filter(([p])=>p[1]===side);
   const line=put(group,'div','','people');
-  if(!members.length){
+  if(!members.length && s.stage!=='lobby'){
     for(const n of side?[2,3]:[0,1])face(line,n);
   }
-  for(const [[name,,online],i] of members){
+  for(const [[name,,online,,ready],i] of members){
     const item=put(line,'div','',online?'person':'person away');
     if(s.turn===name)item.classList.add('active');
     face(item,hosting?portraits.get(s.players[i][0])??i%8:remoteFaces[i]??i%8);
     put(item,'span',name);
+    if(s.stage==='lobby')put(item,'small',!online?'Offline':ready?'✓ Ready':'Waiting',ready?'checked':'pending');
     item.title=name+(online?'':' offline');
   }
   const desk=put(group,'div','','desk');
   put(desk,'strong',s.teams[side]);
-  put(desk,'b',s.scores[side]);
-  if(s.stage==='lobby'&&roomCode)put(group,'small',members.length+' joined');
+  put(desk,'b',s.stage==='lobby'?members.filter(([p])=>p[4]).length+' / '+members.length+' ready':s.scores[side]);
 }
 let previousRound,visibleTiles=[],lastEvent=0;
 window.showStage=s=>{
   const studio=el('studio');
+  if(s.buzz && !el('controls').querySelector('.buzz'))window.scrollTo(0,0);
   studio.replaceChildren();
   el('slots').hidden=true;
   el('game').dataset.phase=s.stage;
@@ -218,8 +230,21 @@ window.showStage=s=>{
   }else podium(stage,s,1);
   const screen=put(stage,'section','','board');
   if(lobby||s.stage==='poll'||finish){
-    put(screen,'h2',lobby?(hosting?'Who’s playing?':s.name?'You’re in!':'Pick a team'):s.stage==='poll'?'Family poll':solo?'You scored '+personal+' points!':s.status);
-    put(screen,'p',lobby?(hosting?'Invite phones or play out loud':s.name?'Waiting for the host':(s.roster.length===1?'1 player in the lobby':s.roster.length+' players in the lobby')):s.stage==='poll'?'Send your own answers in private':'Thanks for playing!');
+    if(lobby){
+      const ready=s.cast.filter(p=>p[4]).length;
+      const both=[0,1].every(side=>s.cast.some(p=>p[1]===side));
+      screen.setAttribute('role','status');
+      put(screen,'h2',s.allReady?'Everyone’s ready!':s.cast.length?ready+' of '+s.cast.length+' ready':'Who’s playing?');
+      let hint='Waiting for everyone to ready up';
+      if(hosting&&!roomCode)hint='Connect phones or play out loud';
+      else if(!hosting&&!s.name)hint='Choose a portrait and a team';
+      else if(!both)hint='Each team needs a player';
+      else if(s.allReady)hint=hosting?'Start when everyone is here':'Waiting for the host to start';
+      put(screen,'p',hint);
+    }else{
+      put(screen,'h2',s.stage==='poll'?'Family poll':solo?'You scored '+personal+' points!':s.status);
+      put(screen,'p',s.stage==='poll'?'Send your own answers in private':'Thanks for playing!');
+    }
     previousRound=null;
   }else{
     if(solo && s.round!==soloRound){
@@ -310,6 +335,25 @@ function drawHost(s){
   if(solo){playSolo(s,box);return}
   const action=(title,op,value,css)=>button(box,title,()=>move(op,value),css);
   if(s.stage==='lobby'){
+    button(box,'Name teams',()=>{
+      const panel=popup('Team names');
+      const fields=s.teams.map((name,i)=>{
+        const field=put(put(panel,'label',i?'Blue team':'Red team'),'input','');
+        field.value=name;
+        field.maxLength=18;
+        return field;
+      });
+      const error=put(panel,'p','');
+      error.setAttribute('role','alert');
+      button(panel,'Save names',()=>{
+        if(!call('teams',fields.map(f=>f.value))){
+          error.textContent='Enter two different team names.';
+          return;
+        }
+        el('pop').close();
+        update();
+      },'mint');
+    },'alt');
     put(box,'h2','Game length');
     const select=put(box,'select','');
     select.setAttribute('aria-label','Rounds');
@@ -320,11 +364,8 @@ function drawHost(s){
     }
     select.onchange=()=>count=Number(select.value);
     const start=button(box,'Start game',()=>move('start',count));
-    if(roomCode && !s.players.length){
-      start.className='alt';
-      start.textContent='Play out loud instead';
-    }
-    if(s.players.filter(p=>p[3]).length>=2)button(box,'Poll the family',()=>move('poll',count),'mint');
+    start.disabled=!!(roomCode||s.players.length)&&!s.allReady;
+    if(s.players.length)button(box,'Poll the family',()=>move('poll',count),'mint').disabled=!s.allReady;
     if(s.players.length)put(box,'small','Tap a name to remove someone before play.');
     for(const [id,name,team,online] of s.players){
       button(box,name+' · '+s.teams[team]+(online?'':' · Offline')+' ×',()=>{
@@ -345,7 +386,11 @@ function drawHost(s){
     return;
   }
   if(s.stage==='buzz'){
-    s.teams.forEach((t,i)=>action(t,'buzz',i,i?'mint':'coral'));
+    if(s.cast.some(p=>p[2])){
+      put(box,'p','Buzzers are live on every player’s phone.');
+    }else{
+      s.teams.forEach((t,i)=>action(t,'buzz',i,i?'mint':'coral'));
+    }
   }else if(s.stage==='choice'){
     action('Play','choose',false);
     action('Pass','choose',true);

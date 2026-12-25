@@ -20,8 +20,37 @@ void main() {
     game.join('a', 'Alice', 0);
     game.join('b', 'Bob', 1);
   });
+  void readyAll() {
+    for (final id in game.players.keys) {
+      expect(game.submit(id, {'rev': game.revision, 'value': true}), isTrue);
+    }
+  }
+
+  test('both teams must be present and ready, including after reconnect', () {
+    game.players.remove('b');
+    readyAll();
+    game.start([board]);
+    expect(game.stage, Stage.lobby);
+    game.join('b', 'Bob', 1);
+    game.poll(1);
+    expect(game.stage, Stage.lobby);
+    readyAll();
+    game.disconnect('b');
+    game.join('b', '', 0);
+    game.start([board]);
+    expect(game.stage, Stage.lobby);
+    expect(game.renameTeams('Owls', 'owls'), isFalse);
+    expect(game.renameTeams('Owls', 'Foxes'), isTrue);
+    readyAll();
+    game.start([board]);
+    expect(game.view('a')['teams'], ['Owls', 'Foxes']);
+    game.lobby();
+    expect(game.allReady, isFalse);
+  });
+
   test('private phones, first buzz wins and stale input cannot change turns',
       () {
+    readyAll();
     game.start([board]);
     final race = {'value': 'buzz', 'rev': game.revision};
     expect(game.submit('a', race), isTrue);
@@ -54,6 +83,7 @@ void main() {
   test('failed steal, reset after two misses, rotating teams and multipliers',
       () {
     game.join('c', 'Cat', 1);
+    readyAll();
     game.start([board, board, board]);
     game.buzz(0);
     game.judge(null);
@@ -83,6 +113,7 @@ void main() {
   });
   test('family votes are private, counted once and ties score equally', () {
     game.join('c', 'Cam', 0);
+    readyAll();
     game.poll(1);
     bool vote(String id, String answer) => game.submit(id, {
           'rev': game.revision,
@@ -102,14 +133,17 @@ void main() {
     expect(game.stage, Stage.reveal);
     expect(game.scores, [0, 30]);
   });
-  test('only the two designated players can buzz, skipping offline phones', () {
+  test('any connected teammate can win a race and claim the opening guess', () {
     game.join('c', 'Cam', 0);
+    readyAll();
     game.start([board]);
     expect(game.canBuzz('a'), isTrue);
-    expect(game.canBuzz('c'), isFalse);
-    game.players['a']!.online = false;
     expect(game.canBuzz('c'), isTrue);
-    game.buzz(0);
+    game.players['a']!.online = false;
+    expect(game.canBuzz('a'), isFalse);
+    final race = {'rev': game.revision, 'value': 'buzz'};
+    expect(game.submit('c', race), isTrue);
+    expect(game.submit('b', race), isFalse);
     expect(game.active, 'c');
   });
 
@@ -187,6 +221,9 @@ void main() {
     expect(lobby['team'], 0);
     b.add(jsonEncode({'name': 'Bee', 'team': 1}));
     await until(watch, 'name', 'Bee');
+    a.add(jsonEncode({'value': true, 'rev': lobby['rev']}));
+    b.add(jsonEncode({'value': true, 'rev': lobby['rev']}));
+    await until(watch, 'allReady', true);
     game.start([board]);
     room.update();
     final race = await until(reads, 'buzz', true);

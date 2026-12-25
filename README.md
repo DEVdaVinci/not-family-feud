@@ -4,7 +4,7 @@
 
 Choose **Play solo** for three rounds of typed guesses and hints. A correct guess flips its tile and earns points. Three misses reveal the remaining board. The high score stays on this device.
 
-Choose **Host a game** → **Connect phones** for a shared room. Send the room code or link, then watch players join their team podiums. The host can remove players before starting, judge a typed or spoken guess, and reveal the matching rank. Only the host receives the private answers for this round through the game protocol. Players see a shared board and their own turn controls.
+Choose **Host a game** → **Connect phones** for a shared room. Send the room code or link. Use **Name teams** to customize the podiums. Players choose their portraits and teams and tap **Ready up**. Once both teams have players and everyone is ready, the host can start. Returning players must confirm readiness after disconnecting in the lobby. The host can remove players before starting, judge a typed or spoken guess, and reveal the matching rank. Only the host receives the private answers for this round through the game protocol. Players see a shared board and their own turn controls.
 
 Choose **Join a game** to enter a code. Set a nickname and choose a character. Under **My profile**, choose a photo, adjust the crop, and save. The app saves a small JPEG portrait and your nickname on the device. Joining shares the selected portrait with the host and room members. The profile editor crops photos and existing illustrations. The eight built-in characters are original.
 
@@ -46,7 +46,7 @@ A local survey game for two teams, one scorekeeper and up to eight phones per si
 2. Connect everyone to the same trusted home network. Choose **Connect phones over Wi-Fi**. If Windows asks, allow local access on the private network. Select the host's home IP if several addresses appear.
 3. Have each player scan the QR code or type the complete http:// address into Safari on iPhone or Chrome on Android. Players enter nicknames and choose Coral or Lagoon. Open another copy without joining for a shared board. Keep the private host screen off the TV.
 4. Pick **3 rounds** and **Play published polls** for the first match. For a one-device game, skip the Wi-Fi step. The host can handle all turns out loud.
-5. Read the question aloud. One representative per team can buzz, rotating each round. First arrival at the host wins the race. A top answer gives control. Otherwise the opponent gets one try to beat it. Equal scores favor the first team and two misses restart the race.
+5. Read the question aloud. Every connected player can buzz for each new question. First arrival at the host wins the race. A top answer gives control. Otherwise the opponent gets one try to beat it. Equal scores favor the first team and two misses restart the race.
 6. Players type their guesses or say them aloud. Tap **Judge guess** and tap the matching hidden row. Accept equivalent wording. Use **Miss / repeat** for a miss or a repeat. The winner chooses to play or pass. After three strikes, let the other team discuss and submit one steal. A successful steal adds the answer and wins the bank. A failed steal gives the bank to the playing team.
 7. Check the source values below the revealed board. The first round scores at ×1, the second at ×2 and the rest at ×3. The highest total wins. Equal totals are a draw.
 

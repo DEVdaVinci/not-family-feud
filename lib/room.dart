@@ -148,7 +148,7 @@ class Room extends ChangeNotifier {
   void _drop(WebSocket socket) {
     final id = _clients.remove(socket);
     if (_closed || id == null || id.isEmpty) return;
-    game.players[id]?.online = false;
+    game.disconnect(id);
     update();
   }
 

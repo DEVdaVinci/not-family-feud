@@ -101,16 +101,40 @@ async function test(){
       await player.locator('.chooser .pic').last().click();
       await player.locator('#controls button').filter({hasText:'Join '}).first().click();
       await page.locator('#controls button').filter({hasText:'Sky'}).waitFor();
-      await player.locator('#controls small').filter({hasText:'Ready!'}).waitFor();
-      assert.equal(await page.locator('.person.active').count(),0);
-      assert.equal(await page.locator('.person .avatar').first().evaluate(e=>e.style.backgroundPosition),'100% 100%');
-      console.log('Joined');
+      const start=page.getByText('Start game',{exact:true});
+      const ready=player.getByText('Ready up',{exact:true});
+      await ready.click();
+      await player.getByText('Cancel ready',{exact:true}).waitFor();
+      assert.ok(await start.isDisabled());
       await player.reload();
-      await player.locator('#controls small').filter({hasText:'Ready!'}).waitFor();
+      await ready.waitFor();
       await player.locator('.person .avatar').waitFor();
       assert.equal(await player.locator('.person .avatar').first().evaluate(e=>e.style.backgroundPosition),'100% 100%');
+      await page.getByText('Name teams',{exact:true}).click();
+      await page.locator('dialog input').first().fill('Owls');
+      await page.locator('dialog input').last().fill('Foxes');
+      await page.getByText('Save names',{exact:true}).click();
+      const rival=await browser.newPage({viewport:{width:375,height:812}});
+      await rival.goto(url+'#'+room);
+      await rival.locator('#controls input').fill('Lee');
+      await rival.getByText('Join Foxes',{exact:true}).click();
+      await rival.getByText('Ready up',{exact:true}).waitFor();
+      await rival.locator('.chooser .pic').first().click();
+      await rival.getByText('Ready up',{exact:true}).click();
+      await rival.getByText('Cancel ready',{exact:true}).waitFor();
+      await player.locator('.person').nth(1).waitFor();
+      assert.ok(await start.isDisabled());
+      await ready.click();
+      await page.getByText('Everyone’s ready!',{exact:true}).waitFor();
+      await player.getByText('Cancel ready',{exact:true}).click();
+      await page.getByText('1 of 2 ready',{exact:true}).waitFor();
+      assert.ok(await start.isDisabled());
+      await ready.click();
       await page.getByText('Start game',{exact:true}).click();
+      await rival.locator('.buzz').waitFor();
+      assert.ok(await rival.locator('.buzz').evaluate(b=>b.getBoundingClientRect().bottom<=innerHeight));
       await player.locator('.buzz').click();
+      await rival.locator('.buzz').waitFor({state:'hidden'});
       await player.locator('#controls input').fill('Turkey');
       await player.locator('#controls button').first().click();
       await page.getByText('Turkey',{exact:true}).waitFor();
@@ -118,7 +142,7 @@ async function test(){
       await page.locator('#controls button.mint').first().click();
       await player.waitForSelector('.tile.known');
       assert.equal(await player.locator('.tile.known').count(),1);
-      console.log('Two browser room test passed');
+      console.log('Host and two players passed the lobby and buzzer test');
     }
   }finally{await browser.close()}
 }

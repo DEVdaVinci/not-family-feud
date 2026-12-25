@@ -18,8 +18,10 @@ void main() {
       case 'join':
         return g.join(id, m['name'], m['team']);
       case 'offline':
-        g.players[id]?.online = false;
+        g.disconnect(id);
         break;
+      case 'teams':
+        return g.renameTeams(value[0], value[1]);
       case 'remove':
         if (g.stage == Stage.lobby) g.players.remove(id);
         break;
