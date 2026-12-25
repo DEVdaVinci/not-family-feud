@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#161437">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Poll Party</title>
+<style>
+/*CONTROLLER*/
+body{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(28px,env(safe-area-inset-bottom))}
+h1{font:900 clamp(36px,10vw,60px)/1.04 system-ui;letter-spacing:-.06em;margin:28px 0 16px}
+button,input,select{box-sizing:border-box;touch-action:manipulation}
+p{line-height:1.45}button.alt,button.alt+button{background:#312f58;color:#fff}
+button.mint{background:#6bdfcf}button.coral{background:#ff917f}
+#home,#host,#updates{padding:12px 0}
+#home label{color:#c9c8e9;font-weight:650}
+#code{width:100%;letter-spacing:.18em;text-transform:uppercase;font-weight:800}
+#qr{display:block;margin:12px auto;max-width:100%;border-radius:14px}
+#installHelp{background:#302e56;padding:16px;border-radius:16px}
+summary{font-weight:bold;padding:8px 0;cursor:pointer}
+#room{background:#302e56;padding:14px;border-radius:18px;text-align:center}
+#room strong{font-size:27px;letter-spacing:.16em;color:#ffda6c}
+#room p{margin:8px 0}
+#room button{min-height:44px;padding:9px}
+#room[hidden], [hidden]{display:none!important}
+select{font:inherit;border-radius:12px;background:#302e56;color:white;padding:12px;width:100%;margin:8px 0}
+#host h2{margin:12px 0}#host small{overflow-wrap:anywhere}
+#home img{width:56px;border-radius:18px}
+#problem{color:#ffac96}
+footer{padding:24px 0;color:#bdb9de;font-size:13px}
+</style>
+<script defer src="./app.js"></script>
+<script defer src="./game.js"></script>
+</head>
+<body>
+<div id="updates" hidden><button id="apply">Update Poll Party</button></div>
+<section id="home">
+<img src="icon-192.png" alt="">
+<h1>Poll Party</h1>
+<p>Guess the crowd’s favorite answers. Play with two teams and one scorekeeper.</p>
+<button id="hostNow" disabled>Host a game</button>
+<label for="code">Joining someone? Enter their room code.</label>
+<input id="code" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Room code">
+<button id="joinNow" class="mint" disabled>Join room</button>
+<p id="problem" role="alert">Loading the game…</p>
+<details id="installHelp"><summary>Install on your phone</summary>
+<p><b>iPhone</b> • Open in Safari, tap Share → Add to Home Screen, enable Open as Web App if offered, then tap Add.</p>
+<p><b>Android</b> • Open in Chrome, tap ⋮ → Add to Home screen → Install.</p>
+<button id="install" hidden>Install Poll Party</button>
+</details>
+<details><summary>How to play</summary>
+<p>Keep the host screen private. A player from each team races to buzz. The best answer earns the choice to play or pass. Take turns guessing the remaining answers. Three misses give the other side a chance to steal.</p>
+<p>For a shared scoreboard, join the room and leave the nickname blank. Multiple phones need internet to connect through PeerJS and then exchange game data directly. Keep the host awake. For offline play, use one screen and answer out loud.</p>
+<p>Rank earns points. Adapted FiveThirtyEight data under CC BY 4.0 and historical Gallup results. See each revealed board for its source.</p>
+</details>
+</section>
+<main id="game" hidden>
+<!--PLAYER-->
+<section id="room" hidden></section>
+<section id="host"></section>
+<button class="alt" id="leave">Leave game</button>
+</main>
+<footer>Poll Party · __VERSION__</footer>
+</body></html>
