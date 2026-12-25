@@ -8,6 +8,7 @@ const loadPref=(k,fallback)=>{try{return JSON.parse(localStorage.getItem('pp.'+k
 const savePref=(k,v)=>{try{localStorage.setItem('pp.'+k,JSON.stringify(v));return true}catch{return false}};
 const validFace=v=>Number.isInteger(v)&&v>=0&&v<8||
   typeof v==='string'&&v.length<15500&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(v);
+window.lobbyFace=(row,index)=>face(row,index);
 function face(parent,n){
   const node=put(parent,'span','','avatar');
   if(typeof n==='string'&&validFace(n)){
@@ -155,7 +156,7 @@ window.pickPlayer=field=>{
   choose(portrait);
 };
 function playerView(id,conn){
-  const s=read('view',id);
+  const s=withGuests(read('view',id),conn);
   const ids=read('host').players.map(p=>p[0]);
   const stamp=ids.join(',');
   if(conn.portraitList!==stamp){
@@ -210,6 +211,12 @@ window.showStage=s=>{
   el('game').dataset.phase=s.stage;
   el('game').classList.toggle('judge',hosting);
   const lobby=s.stage==='lobby',finish=s.stage==='finish';
+  if(lobby&&!solo&&(roomCode||!hosting)){
+    if(!hosting&&s.name)put(studio,'div',s.name+' · '+s.teams[s.team],'mySeat');
+    if(hosting && failedAttempt)put(studio,'small',failedAttempt,'joinFailure');
+    previousRound=null;
+    return;
+  }
   const head=put(studio,'div','','showhead');
   put(head,'strong','Poll Party');
   put(head,'span',lobby?'Game lobby':finish?'Final scores':s.round?'Round '+s.round+' / '+s.total:'Family poll');
@@ -279,7 +286,7 @@ window.showStage=s=>{
   }
   lastEvent=s.judged;
   if(!lobby&&!finish)put(studio,'p',solo?soloNote||'Guess a top answer. Three misses end the round.':s.status,'turn');
-  if(!hosting&&s.name&&lobby)put(studio,'small',s.name+' · '+s.teams[s.team]);
+
   if(s.credit&&!hosting)put(studio,'small',s.credit);
 };
 function playSolo(s,box){
@@ -328,7 +335,6 @@ function playSolo(s,box){
   button(box,'Skip a guess',()=>guess(true),'alt');
 }
 function drawHost(s){
-  drawRoster(s);
   const box=el('controls');
   box.replaceChildren();
   el('room').hidden=s.stage!=='lobby'||solo;
@@ -364,6 +370,7 @@ function drawHost(s){
       opt.selected=n===count;
     }
     select.onchange=()=>count=Number(select.value);
+    if(s.players.length>1&&!s.balanced)put(box,'p','Shuffle teams or ask someone to switch sides.');
     const start=button(box,'Start game',()=>move('start',count));
     start.disabled=!!(roomCode||s.players.length)&&!s.allReady;
     if(s.players.length)button(box,'Poll the family',()=>move('poll',count),'mint').disabled=!s.allReady;

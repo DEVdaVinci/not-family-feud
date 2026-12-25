@@ -293,17 +293,31 @@ body.large #game button,body.large .menu small,body.large .tile{font-size:1.05em
   #controls{padding:12px}
 }
 
-#lobbyRoster{max-width:660px;margin:16px auto;border-radius:20px;padding:16px;background:#0c1952;border:2px solid #596cd0;text-align:left}
-#lobbyRoster h2{font-size:1.25rem;margin:0}
-#lobbyRoster p{margin:5px 0;font-size:1rem}
-#lobbyRoster .totals{color:#ffe080;font-weight:800}
-#lobbyRoster h3{font-size:1.05rem;margin:12px 0 4px;overflow-wrap:anywhere;color:#ff9988}
-#lobbyRoster .blueTeam h3,#lobbyRoster .checked{color:#75ffe6}
-#lobbyRoster .pending{color:#ffde87}
-#lobbyRoster .joinFailure,.roomHealth{color:#ffb499}
-.lobbyPlayer{display:grid;grid-template-columns:34px 1fr auto 44px;align-items:center;gap:9px;background:#1c2c6a;border-radius:12px;padding:5px 8px;margin-top:6px}
-.lobbyPlayer b{overflow-wrap:anywhere;min-width:0}
-.lobbyPlayer span{font-weight:bold;font-size:.91rem}
-.lobbyPlayer .avatar{width:32px}
-#game .lobbyPlayer button{padding:0;width:44px;min-height:42px;margin:0;box-shadow:none;font-size:1.25rem}
-#lobbyRoster[hidden],#game #retryJoin[hidden]{display:none}
+#game[data-phase="lobby"] #studio:empty{display:none}
+#game #room:has(canvas){max-width:840px;padding:14px 18px}
+#game #room:has(canvas)>p{margin:5px auto;font-size:.93rem}
+#game #room:has(canvas)>strong{font-size:1.7rem;letter-spacing:.16em;color:var(--gold)}
+#game #room:has(canvas)>button{max-width:310px}
+#game[data-phase="lobby"] #controls{max-width:840px}
+#game[data-phase="lobby"] #controls button.mint,#game[data-phase="lobby"] #controls button.coral{flex:1 1 42%}
+#game[data-phase="lobby"] #controls .chooser{min-width:0}
+#game #room:has(canvas) details{padding:0;background:transparent;border:none;box-shadow:none;margin:4px auto}
+#game #room:has(canvas) summary{font-size:1rem}
+
+#game[data-phase="lobby"] .mySeat{font-size:1.12rem;font-weight:800;text-shadow:0 2px 4px #080b31;background:#0a143beb;border-radius:12px;max-width:390px;margin:auto;padding:10px;overflow-wrap:anywhere}
+#game #room:has(canvas){display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+#game #room:has(canvas)>small,#game #room:has(canvas)>strong{grid-column:1}
+#game #room:has(canvas)>p,#game #room:has(canvas) .roomHealth{grid-column:1/-1}
+#game #room:has(canvas)>button{grid-column:2;grid-row:1/4;margin:auto;min-height:48px;font-size:1rem;padding:10px}
+#game #room:has(canvas) details{grid-column:1/-1}
+#game #room:has(canvas)>p:empty,#game #room:has(canvas) .roomHealth:empty{display:none}
+#game #room:has(canvas) summary{padding:6px;text-align:center}
+#game #room:has(canvas)>p{color:#cfdbff;font-size:.91rem}
+#game #room:has(canvas)>strong{color:#ffe396;letter-spacing:.09em;overflow-wrap:anywhere}
+#game #room:has(canvas) small{font-size:.86rem}
+#game #room:has(canvas) #qr{display:block;margin:12px auto}
+@media(max-width:480px){
+  #game #room:has(canvas){padding:11px;column-gap:10px}
+  #game #room:has(canvas)>strong{font-size:1.3rem;letter-spacing:.05em}
+  #game #room:has(canvas)>button{font-size:.93rem;padding:6px}
+}

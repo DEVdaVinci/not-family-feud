@@ -25,6 +25,8 @@ void main() {
         break;
       case 'match':
         return g.board.match(value);
+      case 'shuffle':
+        return g.shuffleTeams();
       case 'teams':
         return g.renameTeams(value[0], value[1]);
       case 'remove':

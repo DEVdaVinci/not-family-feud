@@ -228,8 +228,14 @@ class _HostState extends State<Host> {
         title('Players in room', 22),
         Text(
             '${g.players.values.where((p) => p.online).length} connected · ${g.players.values.where((p) => p.online && p.ready).length} ready'),
-        if (room.pending > 0)
-          Text('${room.pending} connected · picking a team or watching'),
+        for (final number in room.guests)
+          Text('Guest $number · Choosing a team or watching'),
+        if (g.players.length >= 2) ...[
+          gap,
+          Text(g.balanced ? 'Teams balanced' : 'Teams need balancing'),
+          button('Shuffle teams', () => act(g.shuffleTeams), mint),
+          const Text('Players who switch teams must ready up again.'),
+        ],
         for (var i = 0; i < 2; i++) ...[
           gap,
           tag('${g.teams[i]}   /   ${g.members(i).length}'),

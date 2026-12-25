@@ -12,7 +12,9 @@ class Room extends ChangeNotifier {
   final _clients = <WebSocket, String>{};
   final _servers = <HttpServer>[];
   final urls = <String>[];
-  int get pending => _clients.values.where((id) => id.isEmpty).length;
+  int _nextGuest = 0;
+  final _guests = <WebSocket, int>{};
+  List<int> get guests => _guests.values.toList();
   String _secret() =>
       base64Url.encode(List.generate(16, (_) => _random.nextInt(256)));
   late final String code = _secret().substring(0, 10);
@@ -78,13 +80,13 @@ class Room extends ChangeNotifier {
           return;
         }
         _clients[socket] = '';
+        _guests[socket] = ++_nextGuest;
         socket.pingInterval = const Duration(seconds: 10);
         socket.listen((data) => _receive(socket, data),
             onError: (Object e) => _drop(socket),
             onDone: () => _drop(socket),
             cancelOnError: true);
-        _send(socket);
-        notifyListeners();
+        update();
         return;
       } else {
         out.statusCode = 404;
@@ -131,6 +133,7 @@ class Room extends ChangeNotifier {
           old.close(4001, 'Rejoined');
         }
       }
+      _guests.remove(socket);
       _clients[socket] = key;
       socket.add(jsonEncode({'token': key}));
     } else if (!game.submit(id, message)) {
@@ -143,15 +146,22 @@ class Room extends ChangeNotifier {
   void _send(WebSocket socket, [String? warning]) {
     final id = _clients[socket];
     if (id == null || socket.readyState != WebSocket.open) return;
-    socket.add(jsonEncode(
-        {...game.view(id), if (warning != null) 'warning': warning}));
+    socket.add(jsonEncode({
+      ...game.view(id),
+      if (game.stage == Stage.lobby) ...{
+        'guests': guests,
+        'guest': _guests[socket]
+      },
+      if (warning != null) 'warning': warning
+    }));
   }
 
   void _drop(WebSocket socket) {
     final id = _clients.remove(socket);
     if (_closed || id == null) return;
     if (id.isEmpty) {
-      notifyListeners();
+      _guests.remove(socket);
+      update();
       return;
     }
     game.disconnect(id);
@@ -164,6 +174,7 @@ class Room extends ChangeNotifier {
     for (final socket
         in _clients.keys.where((s) => _clients[s] == id).toList()) {
       _clients[socket] = '';
+      _guests[socket] = ++_nextGuest;
       socket.add(jsonEncode({...game.view(''), 'removed': true}));
     }
     update();

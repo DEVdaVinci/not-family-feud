@@ -48,6 +48,32 @@ void main() {
     expect(game.allReady, isFalse);
   });
 
+  test('team picks, automatic seats and shuffles enforce balance and readiness',
+      () {
+    expect(game.join('c', 'Chris', 0), isTrue);
+    expect(game.join('d', 'Dani', 0), isTrue);
+    readyAll();
+    expect(game.allReady, isFalse);
+    game.start([board]);
+    expect(game.stage, Stage.lobby);
+    expect(game.join('e', 'Erin', -1), isTrue);
+    expect(game.players['e']!.team, 1);
+    readyAll();
+    expect(game.allReady, isTrue);
+    final old = {for (final e in game.players.entries) e.key: e.value.team};
+    final rev = game.revision;
+    expect(game.shuffleTeams(), isTrue);
+    expect(game.balanced, isTrue);
+    expect(game.members(0).length + game.members(1).length, 5);
+    for (final entry in game.players.entries) {
+      expect(entry.value.ready, old[entry.key] == entry.value.team);
+    }
+    expect(game.submit('e', {'rev': rev, 'value': true}), isFalse);
+    readyAll();
+    game.start([board]);
+    expect(game.shuffleTeams(), isFalse);
+  });
+
   test('practice is a separate race with no effect on readiness or scores', () {
     readyAll();
     game.practice(true);
@@ -260,11 +286,20 @@ void main() {
       throw StateError('Unexpected disconnect');
     }
 
+    final guest = await until(reads, 'guest', 1);
+    expect(guest['guests'], contains(1));
+    final secondGuest = await until(watch, 'guest', 2);
+    expect(secondGuest['guests'], [1, 2]);
     a.add(jsonEncode({'name': 'Ari', 'team': 0}));
     final lobby = await until(reads, 'name', 'Ari');
     expect(lobby['team'], 0);
-    b.add(jsonEncode({'name': 'Bee', 'team': 1}));
-    await until(watch, 'name', 'Bee');
+    final seats = await until(watch, 'name', null);
+    expect(seats['guests'], [2]);
+    expect(seats['cast'].single.first, 'Ari');
+    b.add(jsonEncode({'name': 'Bee', 'team': -1}));
+    final joined = await until(watch, 'name', 'Bee');
+    expect(joined['team'], 1);
+    expect(joined['guests'], isEmpty);
     a.add(jsonEncode({'value': true, 'rev': lobby['rev']}));
     b.add(jsonEncode({'value': true, 'rev': lobby['rev']}));
     await until(watch, 'allReady', true);

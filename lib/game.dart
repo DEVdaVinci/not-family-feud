@@ -73,7 +73,7 @@ enum Stage { lobby, poll, buzz, duel, choice, play, steal, reveal, finish }
 class Player {
   Player(this.name, this.team);
   final String name;
-  final int team;
+  int team;
   bool online = true, ready = false;
   List<String>? ballot;
 }
@@ -105,7 +105,8 @@ class Game {
   String? practiceWinner;
 
   void practice(bool open) {
-    if (stage != Stage.lobby || (open && !players.values.any((p) => p.online))) {
+    if (stage != Stage.lobby ||
+        (open && !players.values.any((p) => p.online))) {
       return;
     }
     practiceOpen = open;
@@ -113,7 +114,41 @@ class Game {
     revision++;
   }
 
+  bool get balanced => (members(0).length - members(1).length).abs() <= 1;
+
+  int pickTeam() {
+    final difference = members(0).length - members(1).length;
+    if (difference == 0) return Random().nextInt(2);
+    return difference < 0 ? 0 : 1;
+  }
+
+  bool shuffleTeams() {
+    if (stage != Stage.lobby || players.length < 2) return false;
+    final random = Random();
+    final order = players.values.toList()..shuffle(random);
+    // If the shuffle reproduced the same seats, flip the starting side.
+    var first = random.nextInt(2);
+    if (order
+        .asMap()
+        .entries
+        .every((e) => e.value.team == (first + e.key) % 2)) {
+      first = 1 - first;
+    }
+    for (var i = 0; i < order.length; i++) {
+      final side = (first + i) % 2;
+      if (order[i].team != side) {
+        order[i].team = side;
+        order[i].ready = false;
+      }
+    }
+    practiceOpen = false;
+    practiceWinner = null;
+    revision++;
+    return true;
+  }
+
   bool get allReady =>
+      balanced &&
       members(0).isNotEmpty &&
       members(1).isNotEmpty &&
       players.values.every((p) => p.online && p.ready);
@@ -122,7 +157,7 @@ class Game {
     if (stage != Stage.lobby) return;
     if (practiceWinner == players[id]?.name) practiceWinner = null;
     players.remove(id);
-    if (!players.values.any((other)=>other.online)) practiceOpen=false;
+    if (!players.values.any((other) => other.online)) practiceOpen = false;
   }
 
   void disconnect(String id) {
@@ -131,7 +166,7 @@ class Game {
     p.online = false;
     if (stage == Stage.lobby) {
       p.ready = false;
-      if (!players.values.any((other)=>other.online)) practiceOpen=false;
+      if (!players.values.any((other) => other.online)) practiceOpen = false;
     }
   }
 
@@ -184,6 +219,7 @@ class Game {
       players[token]!.online = true;
       return true;
     }
+    if (side == -1) side = pickTeam();
     if (stage != Stage.lobby ||
         name.isEmpty ||
         name.length > 18 ||
@@ -374,6 +410,13 @@ class Game {
       practiceOpen = false;
       return true;
     }
+    if (stage == Stage.lobby &&
+        value == 'switch' &&
+        !p.ready &&
+        members(1 - p.team).length < 8) {
+      p.team = 1 - p.team;
+      return true;
+    }
     if (stage == Stage.lobby && value is bool) {
       p.ready = value;
       return true;
@@ -428,6 +471,7 @@ class Game {
       'isReady': p?.ready ?? false,
       'allReady': allReady,
       if (stage == Stage.lobby) ...{
+        'balanced': balanced,
         'practiceOpen': practiceOpen,
         'practiceWinner': practiceWinner,
       },

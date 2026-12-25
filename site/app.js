@@ -87,7 +87,7 @@ function move(op,value){
   window.scrollTo(0,0);
 }
 function draw(){
-  const s=read('host');
+  const s=roomCode?withGuests(read('host')):read('host');
   window.isScorekeeper=true;
   render(s);
   drawHost(s);
@@ -98,52 +98,43 @@ function update(){
     if(conn.open)conn.send(JSON.stringify(playerView(id,conn)));
   }
 }
-// Connection attempts are visible before a nickname is submitted. A viewer
-// may stay here as a scoreboard without taking a seat on a team.
-function drawRoster(s=read('host')){
-  const panel=el('lobbyRoster');
-  panel.hidden=s.stage!=='lobby'||solo||!roomCode;
-  if(panel.hidden)return;
-  const ready=s.cast.filter(p=>p[2]&&p[4]).length;
-  const online=s.cast.filter(p=>p[2]).length;
-  panel.replaceChildren();
-  put(panel,'h2','Players in room');
-  put(panel,'p',online+' connected · '+ready+' ready','totals');
-  const pending=[...connections].filter(([,id])=>!id);
-  if(pending.length){
-    const opening=pending.filter(([conn])=>!conn.open).length;
-    if(opening)put(panel,'p',opening+' connecting…');
-    if(pending.length>opening)put(panel,'p',(pending.length-opening)+' connected · choosing a team or watching');
-  }
-  if(failedAttempt)put(panel,'small',failedAttempt,'joinFailure');
-  for(let side=0;side<2;side++){
-    const team=put(panel,'section','',side?'blueTeam':'redTeam');
-    put(team,'h3',s.teams[side]);
-    const members=s.players.filter(p=>p[2]===side);
-    if(!members.length)put(team,'small','Waiting for players');
-    for(const [id,name,,online] of members){
-      const player=s.cast.find(p=>p[0]===name);
-      const row=put(team,'div','','lobbyPlayer');
-      face(row,portraits.get(id)??0);
-      put(row,'b',name);
-      put(row,'span',!online?'Offline':player[4]?'Ready':'Not ready',!online?'away':player[4]?'checked':'pending');
-      const remove=button(row,'×',()=>{
-        if(!confirm('Remove '+name+'?'))return;
-        for(const [conn,key] of connections)if(key===id)conn.close();
-        portraits.delete(id);
-        move('remove',id);
-      },'alt');
-      remove.setAttribute('aria-label','Remove '+name);
+// Only temporary seat numbers go over the wire. Connection IDs and resume
+// tokens stay private to the host and the owner of the seat.
+let nextGuest=0;
+function withGuests(s,self){
+  if(s.stage==='lobby'){
+    s.guests=[];
+    s.connecting=[];
+    for(const [conn,id] of connections){
+      if(id)continue;
+      (conn.open?s.guests:s.connecting).push(conn.guestNumber);
+      if(self===conn)s.guest=conn.guestNumber;
     }
   }
+  return s;
 }
+
+window.hostPortrait=(s,i)=>portraits.get(s.players[i][0])??i%8;
+window.removeSeat=(s,i)=>{
+  const [id,name]=s.players[i];
+  if(!confirm('Remove '+name+'?'))return;
+  for(const [conn,key] of connections)if(key===id)conn.close();
+  portraits.delete(id);
+  move('remove',id);
+};
+window.shuffleSeats=()=>{
+  const s=read('host');
+  if(s.cast.some(p=>p[4])&&!confirm('Shuffle both teams? Anyone who moves will need to ready up again.'))return;
+  move('shuffle');
+};
 
 let failedAttempt='';
 function accept(conn){
   if(connections.size>=40){conn.close();return}
+  conn.guestNumber=++nextGuest;
   connections.set(conn,'');
   failedAttempt='';
-  drawRoster();
+  update();
   let grace;
   let opened=false;
   const deadline=setTimeout(()=>{
@@ -158,7 +149,7 @@ function accept(conn){
     if(id){call('offline',null,id);update()}
     else{
       if(!opened)failedAttempt='A device dropped before joining. Ask them to try again with the game open.';
-      drawRoster();
+      update();
     }
   }
   conn.on('close',drop);
@@ -171,8 +162,7 @@ function accept(conn){
     clearTimeout(deadline);
     if(!connections.has(conn)){conn.close();return}
     opened=true;
-    drawRoster();
-    conn.send(JSON.stringify(playerView('',conn)));
+    update();
   });
   conn.on('data',raw=>{
     if(!connections.has(conn)||typeof raw!=='string'||raw.length>18000)return;
@@ -180,12 +170,12 @@ function accept(conn){
     try{m=JSON.parse(raw)}catch{return}
     if(!m||typeof m!=='object')return;
     let id=connections.get(conn);
-    const warn=warning=>conn.send(JSON.stringify({...read('view',id),warning}));
+    const warn=warning=>conn.send(JSON.stringify({...withGuests(read('view',id),conn),warning}));
     if(!id){
       const resume=typeof m.token==='string' && !!read('view',m.token).name;
       id=resume?m.token:Array.from(crypto.getRandomValues(new Uint8Array(16)),
         n=>n.toString(16).padStart(2,'0')).join('');
-      if(!resume && (typeof m.name!=='string'||![0,1].includes(m.team)||
+      if(!resume && (typeof m.name!=='string'||![-1,0,1].includes(m.team)||
         !callJoin(id,m.name.trim(),m.team))){
         id='';
         warn('Choose a unique nickname and an open team in the lobby.');
@@ -282,7 +272,7 @@ function invite(){
     put(panel,'small',server?'Join with this code • Relay configured':'Join with this code');
     put(panel,'p','');
     put(panel,'strong',roomCode);
-    put(panel,'p','On another device, open Poll Party and tap Join a game or scan the QR code. Keep this window open.');
+    put(panel,'p','Join a game with this code or scan the QR. Keep the host screen awake.');
     put(panel,'div','','roomHealth').id='roomHealth';
     const card=put(panel,'details','');
     put(card,'summary','Show QR code');
@@ -485,7 +475,6 @@ window.boot=()=>{
     draw();
     el('room').hidden=false;
     el('studio').after(el('room'));
-    el('room').before(el('lobbyRoster'));
     el('room').after(el('relaySettings'));
     el('relaySettings').hidden=false;
     button(el('room'),'Connect phones',invite,'mint');
