@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poll Party • Player</title>
+<style>
+*{box-sizing:border-box}
+body{background:#161437;color:#fffdf3;max-width:680px;margin:auto;padding:20px;font:17px system-ui,sans-serif}
+header,.score,.slot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{color:#ffda6c;font-size:22px;font-weight:900;letter-spacing:-1px}
+small{font-size:14px;color:#c9c8e9;font-weight:550;letter-spacing:0}
+.score{margin:24px 0 12px}
+.score b{width:50%;border-radius:16px;background:#ff917f;color:#161437;padding:15px}
+.score b+b{background:#6bdfcf}
+h2{font-size:clamp(21px,4vw,32px);line-height:1.18}
+.slot,input,button{border:0;border-radius:13px;padding:14px;font:inherit;margin:6px 0;width:100%;overflow-wrap:anywhere}
+.slot{background:#302e56}.hit{background:#6757c4}.slot b{color:#ffda6c}
+button{background:#ffda6c;color:#161437;font-weight:800;cursor:pointer;min-height:54px}
+button+button{background:#6bdfcf}button:disabled{opacity:.45}
+.buzz{height:120px;font-size:32px;border-radius:60px;box-shadow:0 6px #bc7129}
+#status{color:#ffda6c;font-size:20px;font-weight:750;margin:18px 0 8px}
+#connection,#warning{color:#ffac96}input{background:white;color:#161437;min-width:0}
+#controls{margin-bottom:20px}label{display:block;margin-top:14px}
+</style>
+<header>Poll Party <small id="player"></small></header>
+<p id="connection" role="alert">Connecting…</p>
+<div class="score" id="score"></div>
+<small id="meta"></small>
+<h2 id="question"></h2>
+<div id="status" aria-live="polite"></div>
+<div id="warning" role="alert"></div>
+<div id="controls"></div>
+<div id="slots"></div>
+<small id="credit"></small>
+<script>
+const el=id=>document.getElementById(id);
+const key='party'+location.pathname;
+let socket,last='',state,token='';
+try{token=sessionStorage.getItem(key)||''}catch{}
+function send(message){
+  if(socket.readyState===1)socket.send(JSON.stringify(message));
+}
+function put(parent,tag,text,css=''){
+  const node=document.createElement(tag);
+  node.textContent=text;
+  node.className=css;
+  parent.append(node);
+  return node;
+}
+function render(s){
+  state=s;
+  el('player').textContent=s.name?s.name+' / '+s.teams[s.team]:'';
+  el('warning').textContent=s.warning||'';
+  el('score').replaceChildren();
+  s.teams.forEach((name,i)=>put(el('score'),'b',name+'  ·  '+s.scores[i]));
+  el('question').textContent=s.question||'';
+  el('status').textContent=s.status;
+  el('meta').textContent=s.round?'ROUND '+s.round+' / '+s.total+'    •    '+s.bank+' pts    •    ×'+s.bonus+'    •    '+s.strikes+' strikes':s.roster.join('   /   ');
+  el('credit').textContent=s.credit||'';
+  el('slots').replaceChildren();
+  (s.slots||[]).forEach((slot,i)=>{
+    const row=put(el('slots'),'div',(i+1)+'   '+(slot?slot[0]:'•••••'),slot&&slot[2]?'slot hit':'slot');
+    if(slot)put(row,'b',slot[1]);
+  });
+  const box=el('controls');
+  const signature=[s.rev,s.name,s.buzz,s.mine,s.poll?.length].join('/');
+  if(last===signature)return;
+  last=signature;
+  box.replaceChildren();
+  function action(label,fn,css=''){
+    const b=put(box,'button',label,css);
+    b.onclick=fn;
+  }
+  function input(title,max){
+    const label=put(box,'label',title);
+    const field=put(label,'input','');
+    field.maxLength=max;
+    field.autocomplete='off';
+    return field;
+  }
+  const answer=value=>send({value,rev:s.rev});
+  if(!s.name){
+    if(s.stage!=='lobby'){put(box,'small','Watching • Join a team in the next lobby.');return;}
+    const name=input('Nickname',18);
+    s.teams.forEach((t,team)=>action('Join '+t,()=>send({name:name.value.trim(),team})));
+    put(box,'small','For a shared display, leave this page open without joining.');
+  }else if(s.stage==='poll'){
+    if(!s.poll.length){put(box,'small','Votes saved for this game.');return;}
+    const fields=s.poll.map(q=>input(q,32));
+    action('Lock in votes',()=>{
+      const empty=fields.find(f=>!f.value.trim());
+      if(empty)empty.focus();
+      else answer(fields.map(f=>f.value));
+    });
+  }else if(s.buzz)action('Buzz in',()=>answer('buzz'),'buzz');
+  else if(s.mine&&s.stage==='choice'){
+    action('Play',()=>answer('play'));
+    action('Pass',()=>answer('pass'));
+  }else if(s.mine&&!s.sent){
+    const field=input('Your guess',60);
+    const submit=()=>{if(field.value.trim())answer(field.value)};
+    field.onkeydown=e=>{if(e.key==='Enter')submit()};
+    action('Send to host',submit);
+  }else if(s.mine&&s.sent)put(box,'small','Waiting for the host to judge.');
+  else if(s.stage==='lobby')put(box,'small','Ready! Keep this tab open.');
+}
+function connect(){
+  socket=new WebSocket('ws://'+location.host+location.pathname+'/socket');
+  socket.onopen=()=>{
+    el('connection').textContent='';
+    el('controls').inert=false;
+    if(token)send({token});
+  };
+  socket.onmessage=e=>{
+    const data=JSON.parse(e.data);
+    if(data.token){
+      token=data.token;
+      try{sessionStorage.setItem(key,token)}catch{}
+    }else if(!token||data.name||data.warning||data.removed){
+      if(!data.name){
+        token='';
+        try{sessionStorage.removeItem(key)}catch{}
+      }
+      render(data);
+    }
+  };
+  socket.onclose=e=>{
+    el('controls').inert=true;
+    el('connection').textContent=e.code===4001?'You joined in another tab.':'Reconnecting… Keep the host awake and stay on Wi-Fi.';
+    if(e.code!==4001)setTimeout(connect,1500);
+  };
+}
+connect();
+</script>
+</html>

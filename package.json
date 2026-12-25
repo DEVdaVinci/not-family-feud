@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "esbuild": "^0.25.12",
+    "peerjs": "^1.5.5",
+    "playwright-core": "^1.56.1",
+    "qrcode": "^1.5.4"
+  }
+}
