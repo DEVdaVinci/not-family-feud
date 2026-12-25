@@ -137,6 +137,11 @@ source = "https://news.gallup.com/poll/4735/sports.aspx"
 board("Sports", "Which sports did Americans most like watching in 2008?",
       {"Football":41,"Baseball":10,"Basketball":9,"Ice hockey":4,"Soccer":3,"Auto racing":3}, "Gallup 2008 US %")
 
+# Keep the separately researched episode figures when rebuilding the CSV surveys.
+for record in json.loads(Path("assets/deck.json").read_text(encoding="utf8")):
+    if "gameshownewsnet.com/" in record["source"]:
+        deck.append(record)
+
 Path("assets/deck.json").write_text(json.dumps(deck, ensure_ascii=False, indent=2),encoding="utf8")
 for b in deck:
     print(b["topic"], b["answers"][:3])

@@ -134,7 +134,7 @@ function accept(conn){
       connections.set(conn,id);
       conn.send(JSON.stringify({token:id}));
     }else if(!window.command(JSON.stringify({op:'submit',id,value:m.value,rev:m.rev}))){
-      if(m.value==='buzz')return;
+      if(m.value==='buzz'||m.value==='practice')return;
       warn('Turn changed. Check the board.');
       return;
     }else if(m.value===true && validFace(m.face) && portraits.get(id)!==m.face){

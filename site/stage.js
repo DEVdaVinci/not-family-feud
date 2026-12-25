@@ -240,6 +240,8 @@ window.showStage=s=>{
       else if(!hosting&&!s.name)hint='Choose a portrait and a team';
       else if(!both)hint='Each team needs a player';
       else if(s.allReady)hint=hosting?'Start when everyone is here':'Waiting for the host to start';
+      if(s.practiceOpen)hint='Practice • Buzz in now!';
+      if(s.practiceWinner)hint=s.practiceWinner+' won the practice buzz!';
       put(screen,'p',hint);
     }else{
       put(screen,'h2',s.stage==='poll'?'Family poll':solo?'You scored '+personal+' points!':s.status);
@@ -280,9 +282,6 @@ window.showStage=s=>{
   if(!hosting&&s.name&&lobby)put(studio,'small',s.name+' · '+s.teams[s.team]);
   if(s.credit&&!hosting)put(studio,'small',s.credit);
 };
-function normalize(txt){
-  return txt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(the|a|an)\b/g,'').replace(/[^a-z0-9]/g,'').replace(/s$/,'');
-}
 function playSolo(s,box){
   if(s.stage==='finish'){
     put(box,'p','Your best score: '+loadPref('best',0));
@@ -291,7 +290,8 @@ function playSolo(s,box){
   }
   if(soloDone){
     button(box,s.round===s.total?'See my score':'Next round',()=>move('advanceSolo'));
-    put(box,'small',s.credit+' · '+s.answers.map(a=>a[2]).join(' / '));
+    const source=put(box,'a',s.credit+' · '+s.answers.map(a=>a[2]).join(' / '));
+    if(/^https:\/\//.test(s.source)){source.href=s.source;source.target='_blank';source.rel='noreferrer'}
     return;
   }
   const field=put(box,'input','');
@@ -299,9 +299,9 @@ function playSolo(s,box){
   field.placeholder='Type your answer';
   field.maxLength=60;
   function guess(skip=false){
-    const value=normalize(field.value);
+    const value=field.value.trim();
     if(!value&&!skip){field.focus();return}
-    const index=skip?-1:s.answers.findIndex(a=>a[0].split('/').some(word=>normalize(word)===value));
+    const index=skip?-1:call('match',value);
     if(found.includes(index)){field.value='';el('studio').querySelector('.turn').textContent='Already revealed. Try another answer.';return}
     if(index>=0){
       found.push(index);personal+=s.answers[index][1]*s.bonus;
@@ -366,6 +366,10 @@ function drawHost(s){
     const start=button(box,'Start game',()=>move('start',count));
     start.disabled=!!(roomCode||s.players.length)&&!s.allReady;
     if(s.players.length)button(box,'Poll the family',()=>move('poll',count),'mint').disabled=!s.allReady;
+    if(s.players.some(p=>p[3])){
+      const label=s.practiceOpen?'Stop practice':s.practiceWinner?'Practice again':'Practice buzz';
+      action(label,'practice',!s.practiceOpen,'alt');
+    }
     if(s.players.length)put(box,'small','Tap a name to remove someone before play.');
     for(const [id,name,team,online] of s.players){
       button(box,name+' · '+s.teams[team]+(online?'':' · Offline')+' ×',()=>{
@@ -400,6 +404,10 @@ function drawHost(s){
     if(/^https:\/\//.test(s.source)){link.href=s.source;link.target='_blank';link.rel='noreferrer'}
   }else{
     put(box,'p',s.guess||'Wait for a phone or listen for a spoken guess.');
+    if(s.guess){
+      const idx=call('match',s.guess);
+      put(box,'small',idx>=0?'Already revealed. Check for a repeat.':'Check the wording before marking a miss.');
+    }
     if(!secret)put(box,'small','Only the host should see the answer key.');
     button(box,secret?'Hide answers':'Judge guess',()=>{secret=!secret;draw()});
     action(s.stage==='steal'?'Steal missed':'Miss / repeat','judge',null,'coral');

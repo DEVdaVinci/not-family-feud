@@ -59,6 +59,10 @@ async function test(){
     assert.equal(await page.locator('.center img').evaluate(img=>img.complete&&img.naturalWidth>0),true);
     assert.equal(await page.locator('.desk').count(),2);
     for(let round=1;round<=3;round++){
+      const label=await page.evaluate(()=>JSON.parse(window.command(JSON.stringify({op:'host'}))).answers[0][0]);
+      await page.locator('#controls input').fill('my guess is '+label.toLowerCase());
+      await page.getByText('Submit answer',{exact:true}).click();
+      assert.equal(await page.locator('.tile.known').count(),1);
       await page.getByText('Show a hint',{exact:true}).click();
       await page.locator('#studio .turn').filter({hasText:'Answer'}).waitFor();
       for(let i=0;i<3;i++)await page.getByText('Skip a guess',{exact:true}).click();
@@ -126,6 +130,13 @@ async function test(){
       assert.ok(await start.isDisabled());
       await ready.click();
       await page.getByText('Everyone’s ready!',{exact:true}).waitFor();
+      await page.getByText('Practice buzz',{exact:true}).click();
+      await rival.getByText('Practice buzz',{exact:true}).click();
+      await player.getByText('Lee won the practice buzz!',{exact:true}).waitFor();
+      await page.getByText('Practice again',{exact:true}).click();
+      await player.getByText('Practice buzz',{exact:true}).click();
+      await page.getByText('Sky won the practice buzz!',{exact:true}).waitFor();
+      assert.ok(await start.isEnabled());
       await player.getByText('Cancel ready',{exact:true}).click();
       await page.getByText('1 of 2 ready',{exact:true}).waitFor();
       assert.ok(await start.isDisabled());
@@ -135,11 +146,9 @@ async function test(){
       assert.ok(await rival.locator('.buzz').evaluate(b=>b.getBoundingClientRect().bottom<=innerHeight));
       await player.locator('.buzz').click();
       await rival.locator('.buzz').waitFor({state:'hidden'});
-      await player.locator('#controls input').fill('Turkey');
+      const top=await page.evaluate(()=>JSON.parse(window.command(JSON.stringify({op:'host'}))).answers[0][0].split('/')[0]);
+      await player.locator('#controls input').fill(top);
       await player.locator('#controls button').first().click();
-      await page.getByText('Turkey',{exact:true}).waitFor();
-      await page.getByText('Judge guess',{exact:true}).click();
-      await page.locator('#controls button.mint').first().click();
       await player.waitForSelector('.tile.known');
       assert.equal(await player.locator('.tile.known').count(),1);
       console.log('Host and two players passed the lobby and buzzer test');

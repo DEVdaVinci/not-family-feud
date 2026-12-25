@@ -154,7 +154,7 @@ class Room extends ChangeNotifier {
 
   void remove(String id) {
     if (game.stage != Stage.lobby) return;
-    game.players.remove(id);
+    game.removePlayer(id);
     for (final socket
         in _clients.keys.where((s) => _clients[s] == id).toList()) {
       _clients[socket] = '';

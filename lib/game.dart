@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'matching.dart';
 
 class Answer {
   Answer(this.label, this.value, this.points);
@@ -23,12 +24,48 @@ class Board {
   }
   final String topic, question, source, metric;
   final answers = <Answer>[];
+  late final matcher = AnswerMatcher(answers.map((a) => a.label));
+  int match(String guess) => matcher.find(guess);
+  bool get fromEpisode => source.contains('gameshownewsnet.com/');
+  String get credit {
+    if (fromEpisode) return '$metric • Family Feud recap by Game Show Newsnet';
+    if (source.contains('github')) return '$metric • FiveThirtyEight';
+    if (topic == 'Family poll') return 'Votes in this room';
+    return '$metric • Gallup';
+  }
+
   factory Board.fromJson(Map<String, dynamic> data) => Board(
       data['topic'],
       data['question'],
       data['source'],
       data['metric'],
       {for (final pair in data['answers']) pair[0] as String: pair[1] as num});
+}
+
+// Favor reported television surveys while rotating topics and avoiding
+// repeats until the rest of the bank has been played.
+List<Board> selectBoards(List<Board> deck, Set<Board> used, int count) {
+  final chosen = <Board>[];
+  while (chosen.length < count && chosen.length < deck.length) {
+    final pool = deck
+        .where((b) => !used.contains(b) && !chosen.contains(b))
+        .toList()
+      ..shuffle();
+    if (pool.isEmpty) {
+      used.clear();
+      continue;
+    }
+    final preferEpisode = chosen.length % 3 != 2;
+    final preferred =
+        pool.where((b) => b.fromEpisode == preferEpisode).toList();
+    final options = preferred.isEmpty ? pool : preferred;
+    final board = options.firstWhere(
+        (b) => chosen.every((other) => other.topic != b.topic),
+        orElse: () => options.first);
+    used.add(board);
+    chosen.add(board);
+  }
+  return chosen;
 }
 
 enum Stage { lobby, poll, buzz, duel, choice, play, steal, reveal, finish }
@@ -64,16 +101,38 @@ class Game {
   bool get playing => [Stage.duel, Stage.play, Stage.steal].contains(stage);
   List<String> members(int side) =>
       players.keys.where((id) => players[id]!.team == side).toList();
+  bool practiceOpen = false;
+  String? practiceWinner;
+
+  void practice(bool open) {
+    if (stage != Stage.lobby || (open && !players.values.any((p) => p.online))) {
+      return;
+    }
+    practiceOpen = open;
+    practiceWinner = null;
+    revision++;
+  }
+
   bool get allReady =>
       members(0).isNotEmpty &&
       members(1).isNotEmpty &&
       players.values.every((p) => p.online && p.ready);
 
+  void removePlayer(String id) {
+    if (stage != Stage.lobby) return;
+    if (practiceWinner == players[id]?.name) practiceWinner = null;
+    players.remove(id);
+    if (!players.values.any((other)=>other.online)) practiceOpen=false;
+  }
+
   void disconnect(String id) {
     final p = players[id];
     if (p == null) return;
     p.online = false;
-    if (stage == Stage.lobby) p.ready = false;
+    if (stage == Stage.lobby) {
+      p.ready = false;
+      if (!players.values.any((other)=>other.online)) practiceOpen=false;
+    }
   }
 
   bool renameTeams(String left, String right) {
@@ -140,6 +199,8 @@ class Game {
 
   void poll(int count) {
     if (stage != Stage.lobby || !allReady) return;
+    practiceOpen = false;
+    practiceWinner = null;
     survey = (prompts.toList()..shuffle()).take(count).toList();
     stage = Stage.poll;
     revision++;
@@ -167,10 +228,12 @@ class Game {
   }
 
   void start(List<Board> selection) {
-    if (players.isNotEmpty && !allReady) return;
+    if (stage == Stage.lobby && players.isNotEmpty && !allReady) return;
     if (selection.isEmpty || !(stage == Stage.lobby || stage == Stage.poll)) {
       return;
     }
+    practiceOpen = false;
+    practiceWinner = null;
     rounds = selection;
     round = 0;
     scores.setAll(0, [0, 0]);
@@ -306,6 +369,11 @@ class Game {
     final p = players[id];
     if (p == null || !p.online || message['rev'] != revision) return false;
     final value = message['value'];
+    if (stage == Stage.lobby && practiceOpen && value == 'practice') {
+      practiceWinner = p.name;
+      practiceOpen = false;
+      return true;
+    }
     if (stage == Stage.lobby && value is bool) {
       p.ready = value;
       return true;
@@ -333,6 +401,11 @@ class Game {
         guess == null &&
         value.trim().isNotEmpty &&
         value.length <= 60) {
+      final index = board.match(value);
+      if (index >= 0 && !shown.contains(index)) {
+        judge(index);
+        return true;
+      }
       guess = value.trim();
       revision++;
       return true;
@@ -354,6 +427,10 @@ class Game {
       'buzz': canBuzz(id),
       'isReady': p?.ready ?? false,
       'allReady': allReady,
+      if (stage == Stage.lobby) ...{
+        'practiceOpen': practiceOpen,
+        'practiceWinner': practiceWinner,
+      },
       'mine': active == id,
       'sent': guess != null,
       'cast': [
@@ -385,9 +462,7 @@ class Game {
                   ]
                 : null
         ],
-        if (over)
-          'credit':
-              '${board.metric} • ${board.source.contains("github") ? "FiveThirtyEight" : board.topic == "Family poll" ? "This room" : "Gallup"}',
+        if (over) 'credit': board.credit,
       }
     };
   }

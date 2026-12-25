@@ -131,22 +131,7 @@ class _HostState extends State<Host> {
   }
 
   void start() {
-    final chosen = <Board>[];
-    while (chosen.length < count && chosen.length < g.deck.length) {
-      final pool = g.deck
-          .where((b) => !used.contains(b) && !chosen.contains(b))
-          .toList()
-        ..shuffle();
-      if (pool.isEmpty) {
-        used.clear();
-        continue;
-      }
-      final pick = pool.firstWhere(
-          (b) => !chosen.any((other) => other.topic == b.topic),
-          orElse: () => pool.first);
-      used.add(pick);
-      chosen.add(pick);
-    }
+    final chosen = selectBoards(g.deck, used, count);
     act(() => g.start(chosen));
   }
 
@@ -290,6 +275,13 @@ class _HostState extends State<Host> {
             const Text(
                 'Play out loud with one scorekeeper, or connect phones before starting. Keep the host screen private and awake.'),
           ] else ...[
+            if (g.players.values.any((p) => p.online)) ...[
+              if (g.practiceWinner != null)
+                Text('${g.practiceWinner} won the practice buzz!'),
+              button(g.practiceOpen ? 'Stop practice' : 'Practice buzz',
+                  () => act(() => g.practice(!g.practiceOpen)), mint),
+              gap,
+            ],
             button('Poll the family',
                 !g.allReady ? null : () => act(() => g.poll(count)), mint),
             gap,

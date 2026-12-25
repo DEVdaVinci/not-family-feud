@@ -48,6 +48,42 @@ void main() {
     expect(game.allReady, isFalse);
   });
 
+  test('practice is a separate race with no effect on readiness or scores', () {
+    readyAll();
+    game.practice(true);
+    final tap = {'rev': game.revision, 'value': 'practice'};
+    expect(game.submit('a', tap), isTrue);
+    expect(game.submit('b', tap), isFalse);
+    expect(game.practiceWinner, 'Alice');
+    expect(game.scores, [0, 0]);
+    expect(game.allReady, isTrue);
+    game.practice(true);
+    expect(game.submit('b', tap), isFalse);
+    game.start([board]);
+    expect(game.practiceOpen, isFalse);
+    expect(game.practiceWinner, isNull);
+    expect(game.canBuzz('b'), isTrue);
+  });
+
+  test('typed guesses resolve to one survey answer or wait for review', () {
+    final testBoard = Board('Food', 'Lunch', 'Local', 'votes',
+        {'Trash': 5, 'Car': 4, 'Chicken': 3, 'Mashed potatoes': 2, 'Couch': 1});
+    expect(testBoard.match('the gabage'), 0);
+    expect(testBoard.match('garbage'), 0);
+    expect(testBoard.match('an automobile'), 1);
+    expect(testBoard.match('chikcen'), 2);
+    expect(testBoard.match('mashd potatos'), 3);
+    expect(testBoard.match('sofa'), 4);
+    expect(testBoard.match('cat'), -1);
+    expect(testBoard.match('not chicken'), -1);
+    expect(testBoard.match('chicken or garbage'), -1);
+    final tie = Board(
+        'Test', 'Test', 'Local', 'votes', {'Coat': 5, 'Boat': 3, 'Boot': 2});
+    expect(tie.match('goat'), -1);
+    expect(tie.match('boat'), 1);
+    expect(tie.match(''), -1);
+  });
+
   test('private phones, first buzz wins and stale input cannot change turns',
       () {
     readyAll();
@@ -57,11 +93,11 @@ void main() {
     expect(game.submit('b', race), isFalse);
     expect(
         game.submit('b', {'value': 'orange', 'rev': game.revision}), isFalse);
-    final input = {'value': 'apples', 'rev': game.revision};
+    expect(jsonEncode(game.view('b')), isNot(contains('apple')));
+    final input = {'value': 'appel', 'rev': game.revision};
     expect(game.submit('a', input), isTrue);
     expect(game.submit('a', input), isFalse);
-    expect(jsonEncode(game.view('b')), isNot(contains('apple')));
-    game.judge(0);
+    expect(game.shown, {0});
     expect(game.stage, Stage.choice);
     expect(jsonEncode(game.view('b')), contains('apple'));
     expect(jsonEncode(game.view('b')), isNot(contains('pear')));
@@ -159,6 +195,14 @@ void main() {
       expect(b.answers.last.points, greaterThan(0));
     }
     expect(cards.first.answers.first.value, 859);
+    final pack = selectBoards(cards, {}, 3);
+    expect(pack.where((b) => b.fromEpisode), hasLength(2));
+    for (final card in cards) {
+      for (var i = 0; i < card.answers.length; i++) {
+        expect(card.match(card.answers[i].label), i,
+            reason: card.answers[i].label);
+      }
+    }
   });
   testWidgets('host starts a local round on a narrow screen', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
@@ -237,9 +281,9 @@ void main() {
     final resumed = StreamIterator(rejoined);
     rejoined.add(jsonEncode({'token': id}));
     final mine = await until(resumed, 'mine', true);
-    rejoined.add(jsonEncode({'value': 'apple', 'rev': mine['rev']}));
+    rejoined.add(jsonEncode({'value': 'unknown fruit', 'rev': mine['rev']}));
     final waiting = await until(watch, 'sent', true);
     expect(waiting['slots'], [null, null, null]);
-    expect(game.guess, 'apple');
+    expect(game.guess, 'unknown fruit');
   }, timeout: const Timeout(Duration(seconds: 15)));
 }

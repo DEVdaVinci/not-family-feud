@@ -68,9 +68,9 @@ function render(s){
   });
   const box=el('controls');
   if(s.stage==='lobby'&&!window.showStage){
-    el('status').textContent=s.cast.map(([name,,online,,ready])=>name+' · '+(!online?'Offline':ready?'Ready':'Waiting')).join(' / ');
+    el('status').textContent=s.practiceOpen?'Practice buzz is live!':s.practiceWinner?s.practiceWinner+' won the practice buzz!':s.cast.map(([name,,online,,ready])=>name+' · '+(!online?'Offline':ready?'Ready':'Waiting')).join(' / ');
   }
-  const signature=[s.rev,s.name,s.buzz,s.mine,s.poll?.length,s.isReady,s.stage==='lobby'?JSON.stringify(s.teams):''].join('/');
+  const signature=[s.rev,s.name,s.buzz,s.mine,s.poll?.length,s.isReady,s.practiceOpen,s.stage==='lobby'?JSON.stringify(s.teams):''].join('/');
   if(last===signature)return;
   last=signature;
   const draft=box.querySelector('input')?.value;
@@ -98,6 +98,7 @@ function render(s){
     },team?'mint':'coral'));
     put(box,'small','For a shared display, leave this page open without joining.');
   }else if(s.stage==='lobby'){
+    if(s.practiceOpen)action('Practice buzz',()=>answer('practice'),'buzz');
     action(s.isReady?'Cancel ready':'Ready up',()=>answer(!s.isReady),s.isReady?'alt':'mint');
     if(!s.isReady&&window.pickPlayer)window.pickPlayer(null);
     const help=window.pickPlayer?'Choose your portrait, then tap Ready up.':'Tap Ready up when you are ready to play.';
