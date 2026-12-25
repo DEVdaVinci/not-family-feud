@@ -95,14 +95,14 @@ class _HostState extends State<Host> {
     super.dispose();
   }
 
-  Future<void> connect() async {
+  Future<void> connect({required bool play}) async {
     setState(() {
       waiting = true;
       failure = null;
     });
     try {
       await room.open();
-      g.seatHost('Host');
+      if (play) g.seatHost('Host');
       room.update();
     } catch (e) {
       failure =
@@ -268,6 +268,8 @@ class _HostState extends State<Host> {
 
   List<Widget> lobby() => [
         if (room.urls.isNotEmpty) ...[
+          if (g.hostPlayer == null)
+            const Text('Host only • You judge both teams'),
           localRoster(),
           gap,
           if (g.hostPlayer != null)
@@ -302,7 +304,7 @@ class _HostState extends State<Host> {
           }, mint),
           gap,
           const Text(
-              'For mobile data or other networks, choose Host a game in your browser, then Connect phones.'),
+              'For mobile data or other networks, choose Host and play in your browser, then Create room.'),
           gap,
         ],
         if (defaultTargetPlatform == TargetPlatform.android &&
@@ -324,16 +326,20 @@ class _HostState extends State<Host> {
           const Divider(),
           gap,
         ],
-        tag('Two teams   /   One host'),
-        gap,
-        title('Think like the crowd.', 36),
-        gap,
-        Text(
-            '${g.deck.length} published-poll boards  •  ${g.prompts.length} family prompts',
-            style: const TextStyle(color: muted)),
-        gap,
+        if (room.urls.isEmpty) ...[
+          title('Local game', 22),
+          gap,
+          button(waiting ? 'Starting room…' : 'Host and play',
+              waiting ? null : () => connect(play: true), mint),
+          const Text(
+              'Join a team and answer here. Everyone uses the same Wi-Fi.'),
+          gap,
+          button('Host only', waiting ? null : () => connect(play: false)),
+          const Text('Run the room and judge both teams.'),
+          gap,
+        ],
         card([
-          title('Pick a match', 21),
+          title(room.urls.isEmpty ? 'Play out loud' : 'Match settings', 21),
           gap,
           SegmentedButton<int>(
               segments: [
@@ -344,19 +350,14 @@ class _HostState extends State<Host> {
               selected: {count},
               onSelectionChanged: (s) => setState(() => count = s.first)),
           gap,
-          button('Play published polls',
+          button(room.urls.isEmpty ? 'Play published polls' : 'Start game',
               waiting || (room.urls.isNotEmpty && !g.allReady) ? null : start),
           gap,
           button('Name teams', renameTeams, mint),
           gap,
           if (room.urls.isEmpty) ...[
-            button(waiting ? 'Starting room…' : 'Local room • Same Wi-Fi only',
-                waiting ? null : connect, mint),
             if (failure != null)
               Text(failure!, style: const TextStyle(color: coral)),
-            gap,
-            const Text(
-                'Play out loud with one scorekeeper, or connect phones before starting. Keep the host screen private and awake.'),
           ] else ...[
             if (g.players.values.any((p) => p.online)) ...[
               if (g.practiceWinner != null)

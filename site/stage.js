@@ -211,8 +211,9 @@ window.showStage=s=>{
   el('game').dataset.phase=s.buzz?'buzz':s.stage;
   el('game').classList.toggle('judge',hosting&&!s.name);
   const lobby=s.stage==='lobby',finish=s.stage==='finish';
-  if(lobby&&!solo&&(roomCode||!hosting)){
-    if(s.name)put(studio,'div',(hosting?'Your seat • ':'')+s.name+' · '+s.teams[s.team],'mySeat');
+  if(lobby&&!solo&&(roomCode||s.name||!hosting)){
+    if(s.name)put(studio,'div',(hosting?'Host and play • ':'')+s.name+' · '+s.teams[s.team],'mySeat');
+    else if(hosting)put(studio,'div','Host only • You judge both teams','mySeat');
     if(hosting && failedAttempt)put(studio,'small',failedAttempt,'joinFailure');
     previousRound=null;
     return;
@@ -248,7 +249,7 @@ window.showStage=s=>{
       screen.setAttribute('role','status');
       put(screen,'h2',s.allReady?'Everyone’s ready!':s.cast.length?ready+' of '+s.cast.length+' ready':'Who’s playing?');
       let hint='Waiting for everyone to ready up';
-      if(hosting&&!roomCode)hint='Connect phones or play out loud';
+      if(hosting&&!roomCode)hint='Create a room for phones or start to play out loud';
       else if(!hosting&&!s.name)hint='Choose a portrait and a team';
       else if(!both)hint='Each team needs a player';
       else if(s.allReady)hint=hosting?'Start when everyone is here':'Waiting for the host to start';
@@ -378,7 +379,7 @@ function drawHost(s){
     }
     select.onchange=()=>count=Number(select.value);
     if(s.players.length>1&&!s.balanced)put(box,'p','Shuffle teams or ask someone to switch sides.');
-    if(s.name&&s.players.length===1)put(box,'p','Invite someone to join the opposite team.');
+    if(s.name&&s.players.length===1&&roomCode)put(box,'p','Invite someone to join the opposite team.');
     const start=button(box,'Start game',()=>move('start',count));
     start.disabled=!!(roomCode||s.players.length)&&!s.allReady;
     if(s.players.length)button(box,'Poll the family',()=>move('poll',count),'mint').disabled=!s.allReady;

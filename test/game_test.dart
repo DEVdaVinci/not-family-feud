@@ -127,6 +127,28 @@ void main() {
     expect(game.players.length, 2);
   });
 
+  test('host only leaves both teams and all buzzes to the guests', () {
+    expect(game.hostPlayer, isNull);
+    readyAll();
+    expect(game.allReady, isTrue);
+    expect(game.view(Game.hostId)['cast'], hasLength(2));
+    game.start([board]);
+    go();
+    expect(game.hostAnswer('buzz'), isFalse);
+    expect(game.submit('a', {'rev': game.revision, 'value': 'buzz'}), isTrue);
+    expect(game.hostAnswer('apple'), isFalse);
+    game.judge(0);
+    expect(game.active, 'a');
+    expect(game.stage, Stage.choice);
+    game.choose(false);
+    game.judge(1);
+    game.judge(2);
+    expect(game.scores, [60, 0]);
+    game.lobby();
+    expect(game.hostPlayer, isNull);
+    expect(game.players, hasLength(2));
+  });
+
   test('practice is a separate race with no effect on readiness or scores', () {
     readyAll();
     game.practice(true);
@@ -384,6 +406,10 @@ void main() {
       Board('Two', 'Second', 'Local', 'votes', {'A': 4, 'B': 2}),
       Board('Three', 'Third', 'Local', 'votes', {'C': 4, 'D': 2})
     ], prompts: const [], html: ''));
+    expect(find.text('Host and play'), findsOneWidget);
+    expect(find.text('Host only'), findsOneWidget);
+    await tester.ensureVisible(find.text('Play published polls'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Play published polls'));
     await tester.pumpAndSettle();
     expect(find.text('Get ready to buzz'), findsOneWidget);

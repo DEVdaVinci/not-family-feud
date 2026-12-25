@@ -51,7 +51,7 @@ nav,.showhead{display:flex;align-items:center;justify-content:space-between;gap:
  background:linear-gradient(#5e8eff 0%,#2460e6 55%,#1542b6);box-shadow:0 5px #0b266d,0 9px 16px #0006,inset 0 2px #fff6;
 }
 .menu button:first-child{background:linear-gradient(#ffdf68,#ffb02e 62%,#ff951e);box-shadow:0 5px #b75007,0 9px 16px #0006,inset 0 2px #fff6;color:#3a1d09}
-.menu button:last-child{background:linear-gradient(#5af0dc,#22d5c8 60%,#18b8ba);color:#042944;box-shadow:0 5px #057591,0 9px 16px #0006,inset 0 2px #fff6}
+.menu #openJoin{background:linear-gradient(#5af0dc,#22d5c8 60%,#18b8ba);color:#042944;box-shadow:0 5px #057591,0 9px 16px #0006,inset 0 2px #fff6}
 .menu button:after{content:'›';font:800 36px/1 Arial;margin-left:auto}
 .menu i{width:51px;height:51px;display:grid;place-items:center;background:#07164233;border:1px solid #fff8;border-radius:50%;font:800 30px/1 Georgia;flex:none}
 .menu small{font-size:clamp(14px,3.4vw,16px);font-weight:650;letter-spacing:0;color:inherit;margin-top:5px;line-height:1.25}

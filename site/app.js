@@ -95,7 +95,8 @@ window.hostAnswer=value=>{
 };
 let countdownTimer;
 function draw(){
-  const s=roomCode?withGuests(read('host')):read('host');
+  const host=read('host');
+  const s=roomCode||host.name?withGuests(host):host;
   if(s.countdown){
     countdownTimer??=setTimeout(()=>{
       countdownTimer=null;
@@ -282,12 +283,6 @@ function invite(){
   panel.replaceChildren();
   put(panel,'p','Connecting to the room service…');
   roomCode=makeCode();
-  if(!call('seatHost',profileName)){
-    roomCode='';
-    put(panel,'p','Could not add the host. Return to the menu and check your nickname.');
-    return;
-  }
-  portraits.set(read('host').players[0][0],portrait);
   draw();
   peer=new Peer(prefix+roomCode,connectionOptions(server));
   peer.on('connection',accept);
@@ -332,7 +327,7 @@ function invite(){
       return;
     }
     panel.replaceChildren();
-    put(panel,'p','Couldn’t open the room. Check your internet or play out loud.');
+    put(panel,'p','Couldn’t open the room. Check your connection and retry.');
     el('relaySettings').hidden=false;
     button(panel,'Retry',()=>{peer.destroy();invite()});
   });
@@ -493,8 +488,17 @@ window.boot=()=>{
     local.className='nativeLink';
   }
   el('problem').textContent='';
-  el('hostNow').disabled=el('joinNow').disabled=false;
-  el('hostNow').onclick=()=>{
+  el('hostNow').disabled=el('hostOnly').disabled=el('joinNow').disabled=false;
+  el('hostNow').onclick=()=>openLobby(true);
+  el('hostOnly').onclick=()=>openLobby(false);
+  function openLobby(play){
+    if(play){
+      if(!call('seatHost',profileName)){
+        el('problem').textContent='Choose a shorter nickname in My profile.';
+        return;
+      }
+      portraits.set(read('host').players[0][0],portrait);
+    }
     hosting=true;
     enter();
     draw();
@@ -502,8 +506,8 @@ window.boot=()=>{
     el('studio').after(el('room'));
     el('room').after(el('relaySettings'));
     el('relaySettings').hidden=false;
-    button(el('room'),'Connect phones',invite,'mint');
-  };
+    button(el('room'),'Create room',invite,'mint');
+  }
   el('joinNow').onclick=()=>join(el('code').value.trim().toUpperCase());
   const code=location.hash.slice(1);
   window.addEventListener('hashchange',()=>{

@@ -71,7 +71,9 @@ async function test(){
     }
     await page.getByText('Play again',{exact:true}).waitFor();
     await page.reload();
-    await page.click('#hostNow');
+    await page.click('#hostOnly');
+    await page.locator('#lobbyRoster').waitFor({state:'hidden'});
+    assert.equal(await page.locator('#controls button').count(),0);
     await page.getByText('Start game',{exact:true}).click();
     await page.locator('#host button').first().click();
     await page.getByText('Judge guess',{exact:true}).click();
@@ -89,10 +91,23 @@ async function test(){
     await page.click('#apply');
     await page.waitForSelector('footer:has-text("Updated")');
     await page.click('#hostNow');
+    await page.locator('#lobbyRoster').getByText('0 / 1 ready',{exact:true}).waitFor();
+    await page.locator('#studio').getByText(/Host and play/).waitFor();
+    assert.ok(await page.getByText('Start game',{exact:true}).isDisabled());
+    assert.ok(await page.getByText('Ready up',{exact:true}).isEnabled());
     assert.deepEqual(errors,[]);
     console.log('Offline round, deferred update and new version launch passed');
     if(process.argv.includes('--room')){
       await page.setViewportSize({width:1366,height:900});
+      const judge=await browser.newPage();
+      await judge.goto(url);
+      await judge.click('#hostOnly');
+      await judge.click('#room button');
+      await judge.locator('#room strong').waitFor({timeout:18000});
+      await judge.locator('#lobbyRoster').getByText('0 / 0 ready',{exact:true}).waitFor();
+      assert.equal(await judge.locator('#controls button').count(),0);
+      assert.ok(await judge.getByText('Start game',{exact:true}).isDisabled());
+      await judge.close();
       await page.click('#room button');
       const room=await page.locator('#room strong').innerText({timeout:18000});
       const invite=await page.locator('#room').getAttribute('data-invite');
