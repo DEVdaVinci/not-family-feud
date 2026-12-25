@@ -18,10 +18,17 @@ void main() {
       case 'join':
         return g.join(id, m['name'], m['team']);
       case 'offline':
-        g.players[id]?.online = false;
+        g.disconnect(id);
         break;
+      case 'practice':
+        g.practice(value);
+        break;
+      case 'match':
+        return g.board.match(value);
+      case 'teams':
+        return g.renameTeams(value[0], value[1]);
       case 'remove':
-        if (g.stage == Stage.lobby) g.players.remove(id);
+        g.removePlayer(id);
         break;
       case 'submit':
         return g.submit(id, m);
@@ -32,17 +39,7 @@ void main() {
         g.start(g.tally());
         break;
       case 'start':
-        final boards = <Board>[];
-        while (boards.length < value && boards.length < deck.length) {
-          final pool = deck.where((b) => !used.contains(b) && !boards.contains(b)).toList()..shuffle();
-          if (pool.isEmpty) {
-            used.clear();
-            continue;
-          }
-          final pick = pool.firstWhere((b) => boards.every((v) => v.topic != b.topic), orElse: () => pool.first);
-          used.add(pick);
-          boards.add(pick);
-        }
+        final boards = selectBoards(deck, used, value);
         g.start(boards);
         break;
       case 'buzz':

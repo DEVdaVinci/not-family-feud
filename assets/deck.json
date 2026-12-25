@@ -1070,5 +1070,289 @@
         3
       ]
     ]
+  },
+  {
+    "topic": "Party supplies",
+    "question": "What could you inflate or play by blowing into it?",
+    "source": "https://www.gameshownewsnet.com/shortshots/111710.html",
+    "metric": "Reported votes 11/17/2010",
+    "answers": [
+      [
+        "Balloon",
+        44
+      ],
+      [
+        "Horn",
+        28
+      ],
+      [
+        "Whistle",
+        15
+      ],
+      [
+        "Breathalyzer",
+        4
+      ]
+    ]
+  },
+  {
+    "topic": "Fine dining",
+    "question": "What would you expect on a millionaire’s dinner menu?",
+    "source": "https://www.gameshownewsnet.com/shortshots/050112.html",
+    "metric": "Reported votes 05/01/2012",
+    "answers": [
+      [
+        "Caviar",
+        84
+      ],
+      [
+        "Lobster",
+        7
+      ],
+      [
+        "Shrimp",
+        3
+      ],
+      [
+        "Steak",
+        3
+      ]
+    ]
+  },
+  {
+    "topic": "Working life",
+    "question": "Which jobs leave your muscles aching by quitting time?",
+    "source": "https://www.gameshownewsnet.com/shortshots/092911.html",
+    "metric": "Reported votes 09/29/2011",
+    "answers": [
+      [
+        "Construction",
+        38
+      ],
+      [
+        "Athlete",
+        15
+      ],
+      [
+        "Trainer",
+        8
+      ],
+      [
+        "Lumberjack",
+        5
+      ],
+      [
+        "Bull rider",
+        4
+      ],
+      [
+        "Delivery",
+        3
+      ]
+    ]
+  },
+  {
+    "topic": "Animals",
+    "question": "Where could you spot a live crab or find one for sale?",
+    "source": "https://www.gameshownewsnet.com/shortshots/092911.html",
+    "metric": "Reported votes 09/29/2011",
+    "answers": [
+      [
+        "Beach",
+        75
+      ],
+      [
+        "Restaurant",
+        14
+      ],
+      [
+        "Grocery store",
+        4
+      ],
+      [
+        "Pet store",
+        2
+      ]
+    ]
+  },
+  {
+    "topic": "Upkeep",
+    "question": "What belongs on a yearly maintenance checklist?",
+    "source": "https://www.gameshownewsnet.com/shortshots/112411.html",
+    "metric": "Reported votes 11/24/2011",
+    "answers": [
+      [
+        "Car",
+        54
+      ],
+      [
+        "Heater",
+        15
+      ],
+      [
+        "Air conditioner",
+        15
+      ],
+      [
+        "Teeth",
+        3
+      ],
+      [
+        "Lawn mower",
+        2
+      ]
+    ]
+  },
+  {
+    "topic": "Animals",
+    "question": "Which habits might a senior dog share with an elderly person?",
+    "source": "https://www.gameshownewsnet.com/shortshots/112411.html",
+    "metric": "Reported votes 11/24/2011",
+    "answers": [
+      [
+        "Sleep/Snore",
+        48
+      ],
+      [
+        "Bathroom trips",
+        15
+      ],
+      [
+        "Scratch",
+        15
+      ],
+      [
+        "Pass gas",
+        11
+      ],
+      [
+        "Drool",
+        2
+      ],
+      [
+        "Whine",
+        2
+      ]
+    ]
+  },
+  {
+    "topic": "Working life",
+    "question": "What might make someone quit a job walking dogs?",
+    "source": "https://www.gameshownewsnet.com/shortshots/052411.html",
+    "metric": "Reported votes 05/24/2011",
+    "answers": [
+      [
+        "Picking up poop",
+        79
+      ],
+      [
+        "Walking",
+        4
+      ],
+      [
+        "Big dogs",
+        4
+      ],
+      [
+        "Low pay",
+        4
+      ],
+      [
+        "Weather",
+        3
+      ],
+      [
+        "Smell",
+        2
+      ]
+    ]
+  },
+  {
+    "topic": "Manners",
+    "question": "Where would a noisy burp get you embarrassed looks?",
+    "source": "https://gameshownewsnet.com/shortshots/050115.html",
+    "metric": "Reported votes 05/01/2015",
+    "answers": [
+      [
+        "Church",
+        48
+      ],
+      [
+        "Restaurant",
+        21
+      ],
+      [
+        "Work",
+        8
+      ],
+      [
+        "Wedding",
+        5
+      ],
+      [
+        "Movie theater",
+        4
+      ],
+      [
+        "Funeral",
+        3
+      ]
+    ]
+  },
+  {
+    "topic": "Everyday life",
+    "question": "Finish the phrase “take out” with something people actually take out.",
+    "source": "https://gameshownewsnet.com/shortshots/050115.html",
+    "metric": "Reported votes 05/01/2015",
+    "answers": [
+      [
+        "Food",
+        61
+      ],
+      [
+        "Trash",
+        31
+      ],
+      [
+        "Money",
+        4
+      ],
+      [
+        "Dog",
+        2
+      ]
+    ]
+  },
+  {
+    "topic": "Family",
+    "question": "What would Grandma pack first for a sudden move away from home?",
+    "source": "https://www.gameshownewsnet.com/shortshots/022515.html",
+    "metric": "Reported votes 02/25/2015",
+    "answers": [
+      [
+        "Money/Purse",
+        25
+      ],
+      [
+        "Dentures",
+        11
+      ],
+      [
+        "Family photos",
+        9
+      ],
+      [
+        "Pet",
+        8
+      ],
+      [
+        "Cane",
+        7
+      ],
+      [
+        "Bible",
+        6
+      ]
+    ]
   }
 ]

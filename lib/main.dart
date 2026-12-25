@@ -131,22 +131,7 @@ class _HostState extends State<Host> {
   }
 
   void start() {
-    final chosen = <Board>[];
-    while (chosen.length < count && chosen.length < g.deck.length) {
-      final pool = g.deck
-          .where((b) => !used.contains(b) && !chosen.contains(b))
-          .toList()
-        ..shuffle();
-      if (pool.isEmpty) {
-        used.clear();
-        continue;
-      }
-      final pick = pool.firstWhere(
-          (b) => !chosen.any((other) => other.topic == b.topic),
-          orElse: () => pool.first);
-      used.add(pick);
-      chosen.add(pick);
-    }
+    final chosen = selectBoards(g.deck, used, count);
     act(() => g.start(chosen));
   }
 
@@ -193,17 +178,65 @@ class _HostState extends State<Host> {
                 title('${g.scores[side]}', 28)
               ])));
 
+  Future<void> renameTeams() async {
+    final names = g.teams.toList();
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Name teams'),
+        content: Form(
+          child: Builder(
+              builder: (context) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < 2; i++)
+                        TextFormField(
+                          initialValue: names[i],
+                          maxLength: 18,
+                          decoration:
+                              InputDecoration(labelText: 'Team ${i + 1}'),
+                          onChanged: (value) => names[i] = value.trim(),
+                          validator: (_) => names[i].isEmpty ||
+                                  names[i].toLowerCase() ==
+                                      names[1 - i].toLowerCase()
+                              ? 'Choose two different names'
+                              : null,
+                        ),
+                      TextButton(
+                          onPressed: () {
+                            if (Form.of(context).validate()) {
+                              Navigator.pop(context, true);
+                            }
+                          },
+                          child: const Text('Save names')),
+                    ],
+                  )),
+        ),
+      ),
+    );
+    if (saved == true && mounted) {
+      act(() {
+        g.renameTeams(names[0], names[1]);
+      });
+    }
+  }
+
   List<Widget> lobby() => [
-        if (defaultTargetPlatform == TargetPlatform.android && room.urls.isEmpty) ...[
+        if (defaultTargetPlatform == TargetPlatform.android &&
+            room.urls.isEmpty) ...[
           button('Play online • Host or join', () async {
             try {
-              await const MethodChannel('poll_party/online').invokeMethod<void>('open');
+              await const MethodChannel('poll_party/online')
+                  .invokeMethod<void>('open');
             } on PlatformException {
-              if (mounted) setState(() => failure = 'Could not start the online game.');
+              if (mounted) {
+                setState(() => failure = 'Could not start the online game.');
+              }
             }
           }, mint),
           gap,
-          const Text('Online players can use different Wi-Fi networks or mobile data. Keep the host screen awake.'),
+          const Text(
+              'Online players can use different Wi-Fi networks or mobile data. Keep the host screen awake.'),
           gap,
           const Divider(),
           gap,
@@ -228,7 +261,10 @@ class _HostState extends State<Host> {
               selected: {count},
               onSelectionChanged: (s) => setState(() => count = s.first)),
           gap,
-          button('Play published polls', waiting ? null : start),
+          button('Play published polls',
+              waiting || (room.urls.isNotEmpty && !g.allReady) ? null : start),
+          gap,
+          button('Name teams', renameTeams, mint),
           gap,
           if (room.urls.isEmpty) ...[
             button(waiting ? 'Starting room…' : 'Connect phones over Wi-Fi',
@@ -239,10 +275,15 @@ class _HostState extends State<Host> {
             const Text(
                 'Play out loud with one scorekeeper, or connect phones before starting. Keep the host screen private and awake.'),
           ] else ...[
-            button(
-                'Poll the family',
-                g.players.length < 2 ? null : () => act(() => g.poll(count)),
-                mint),
+            if (g.players.values.any((p) => p.online)) ...[
+              if (g.practiceWinner != null)
+                Text('${g.practiceWinner} won the practice buzz!'),
+              button(g.practiceOpen ? 'Stop practice' : 'Practice buzz',
+                  () => act(() => g.practice(!g.practiceOpen)), mint),
+              gap,
+            ],
+            button('Poll the family',
+                !g.allReady ? null : () => act(() => g.poll(count)), mint),
             gap,
             const Text(
                 'Family polls need at least two players. Short answers that match after ignoring case and spaces count together.'),
@@ -257,7 +298,7 @@ class _HostState extends State<Host> {
               children: const [
                 Text(
                     '1   Pick a host to judge guesses privately. Open the join link on a TV or laptop for a public board. Leave that browser without a team.\n\n'
-                    '2   One player per team races to buzz. A top answer wins control. Otherwise the other side gets a guess. Higher points win, with ties going to the first player. Two misses restart the race.\n\n'
+                    '2   Everyone races to buzz. A top answer wins control. Otherwise the other side gets a guess. Higher points win, with ties going to the first player. Two misses restart the race.\n\n'
                     '3   Play or pass. Take turns finding new answers. The host accepts synonyms and marks repeats or misses as strikes. After three strikes the other side has one guess to steal.\n\n'
                     '4   Clear the board or steal to claim the revealed points. The first round pays ×1, the second ×2 and later rounds ×3. Highest total wins.\n\n'
                     '5   On paper or out loud, use the host controls for any turn. A phone can reconnect in the same tab. Keep the host on this screen throughout.')
@@ -305,6 +346,11 @@ class _HostState extends State<Host> {
             ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(g.players[id]!.name),
+                subtitle: Text(!g.players[id]!.online
+                    ? 'Offline'
+                    : g.players[id]!.ready
+                        ? 'Ready'
+                        : 'Waiting'),
                 leading: Icon(Icons.circle,
                     size: 12, color: g.players[id]!.online ? mint : coral),
                 trailing: IconButton(
@@ -386,7 +432,9 @@ class _HostState extends State<Host> {
           Text(
               '${g.teams[player.team]}   •   ${player.online ? "Connected" : "Offline • use a spoken guess"}'),
         gap,
-        if (phase == Stage.buzz) ...[
+        if (phase == Stage.buzz && g.players.values.any((p) => p.online))
+          const Text('Everyone can buzz in on their phone.'),
+        if (phase == Stage.buzz && !g.players.values.any((p) => p.online)) ...[
           const Text(
               'Tap for the first team to buzz out loud, or wait for a phone.'),
           gap,

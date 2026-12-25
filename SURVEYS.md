@@ -381,3 +381,104 @@ Sports · Gallup 2008 US % · [Gallup](https://news.gallup.com/poll/4735/sports.
 - Ice hockey (4)
 - Soccer (3)
 - Auto racing (3)
+
+## 37. What could you inflate or play by blowing into it?
+
+Party supplies · Reported votes 11/17/2010 · [Episode recap](https://www.gameshownewsnet.com/shortshots/111710.html)
+
+- Balloon (44)
+- Horn (28)
+- Whistle (15)
+- Breathalyzer (4)
+
+## 38. What would you expect on a millionaire’s dinner menu?
+
+Fine dining · Reported votes 05/01/2012 · [Episode recap](https://www.gameshownewsnet.com/shortshots/050112.html)
+
+- Caviar (84)
+- Lobster (7)
+- Shrimp (3)
+- Steak (3)
+
+## 39. Which jobs leave your muscles aching by quitting time?
+
+Working life · Reported votes 09/29/2011 · [Episode recap](https://www.gameshownewsnet.com/shortshots/092911.html)
+
+- Construction (38)
+- Athlete (15)
+- Trainer (8)
+- Lumberjack (5)
+- Bull rider (4)
+- Delivery (3)
+
+## 40. Where could you spot a live crab or find one for sale?
+
+Animals · Reported votes 09/29/2011 · [Episode recap](https://www.gameshownewsnet.com/shortshots/092911.html)
+
+- Beach (75)
+- Restaurant (14)
+- Grocery store (4)
+- Pet store (2)
+
+## 41. What belongs on a yearly maintenance checklist?
+
+Upkeep · Reported votes 11/24/2011 · [Episode recap](https://www.gameshownewsnet.com/shortshots/112411.html)
+
+- Car (54)
+- Heater (15)
+- Air conditioner (15)
+- Teeth (3)
+- Lawn mower (2)
+
+## 42. Which habits might a senior dog share with an elderly person?
+
+Animals · Reported votes 11/24/2011 · [Episode recap](https://www.gameshownewsnet.com/shortshots/112411.html)
+
+- Sleep/Snore (48)
+- Bathroom trips (15)
+- Scratch (15)
+- Pass gas (11)
+- Drool (2)
+- Whine (2)
+
+## 43. What might make someone quit a job walking dogs?
+
+Working life · Reported votes 05/24/2011 · [Episode recap](https://www.gameshownewsnet.com/shortshots/052411.html)
+
+- Picking up poop (79)
+- Walking (4)
+- Big dogs (4)
+- Low pay (4)
+- Weather (3)
+- Smell (2)
+
+## 44. Where would a noisy burp get you embarrassed looks?
+
+Manners · Reported votes 05/01/2015 · [Episode recap](https://gameshownewsnet.com/shortshots/050115.html)
+
+- Church (48)
+- Restaurant (21)
+- Work (8)
+- Wedding (5)
+- Movie theater (4)
+- Funeral (3)
+
+## 45. Finish the phrase “take out” with something people actually take out.
+
+Everyday life · Reported votes 05/01/2015 · [Episode recap](https://gameshownewsnet.com/shortshots/050115.html)
+
+- Food (61)
+- Trash (31)
+- Money (4)
+- Dog (2)
+
+## 46. What would Grandma pack first for a sudden move away from home?
+
+Family · Reported votes 02/25/2015 · [Episode recap](https://www.gameshownewsnet.com/shortshots/022515.html)
+
+- Money/Purse (25)
+- Dentures (11)
+- Family photos (9)
+- Pet (8)
+- Cane (7)
+- Bible (6)

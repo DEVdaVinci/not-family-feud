@@ -20,19 +20,84 @@ void main() {
     game.join('a', 'Alice', 0);
     game.join('b', 'Bob', 1);
   });
+  void readyAll() {
+    for (final id in game.players.keys) {
+      expect(game.submit(id, {'rev': game.revision, 'value': true}), isTrue);
+    }
+  }
+
+  test('both teams must be present and ready, including after reconnect', () {
+    game.players.remove('b');
+    readyAll();
+    game.start([board]);
+    expect(game.stage, Stage.lobby);
+    game.join('b', 'Bob', 1);
+    game.poll(1);
+    expect(game.stage, Stage.lobby);
+    readyAll();
+    game.disconnect('b');
+    game.join('b', '', 0);
+    game.start([board]);
+    expect(game.stage, Stage.lobby);
+    expect(game.renameTeams('Owls', 'owls'), isFalse);
+    expect(game.renameTeams('Owls', 'Foxes'), isTrue);
+    readyAll();
+    game.start([board]);
+    expect(game.view('a')['teams'], ['Owls', 'Foxes']);
+    game.lobby();
+    expect(game.allReady, isFalse);
+  });
+
+  test('practice is a separate race with no effect on readiness or scores', () {
+    readyAll();
+    game.practice(true);
+    final tap = {'rev': game.revision, 'value': 'practice'};
+    expect(game.submit('a', tap), isTrue);
+    expect(game.submit('b', tap), isFalse);
+    expect(game.practiceWinner, 'Alice');
+    expect(game.scores, [0, 0]);
+    expect(game.allReady, isTrue);
+    game.practice(true);
+    expect(game.submit('b', tap), isFalse);
+    game.start([board]);
+    expect(game.practiceOpen, isFalse);
+    expect(game.practiceWinner, isNull);
+    expect(game.canBuzz('b'), isTrue);
+  });
+
+  test('typed guesses resolve to one survey answer or wait for review', () {
+    final testBoard = Board('Food', 'Lunch', 'Local', 'votes',
+        {'Trash': 5, 'Car': 4, 'Chicken': 3, 'Mashed potatoes': 2, 'Couch': 1});
+    expect(testBoard.match('the gabage'), 0);
+    expect(testBoard.match('garbage'), 0);
+    expect(testBoard.match('an automobile'), 1);
+    expect(testBoard.match('chikcen'), 2);
+    expect(testBoard.match('mashd potatos'), 3);
+    expect(testBoard.match('sofa'), 4);
+    expect(testBoard.match('cat'), -1);
+    expect(testBoard.match('not chicken'), -1);
+    expect(testBoard.match('chicken or garbage'), -1);
+    final tie = Board(
+        'Test', 'Test', 'Local', 'votes', {'Coat': 5, 'Boat': 3, 'Boot': 2});
+    expect(tie.match('goat'), -1);
+    expect(tie.match('boat'), 1);
+    expect(tie.match(''), -1);
+  });
+
   test('private phones, first buzz wins and stale input cannot change turns',
       () {
+    readyAll();
     game.start([board]);
     final race = {'value': 'buzz', 'rev': game.revision};
     expect(game.submit('a', race), isTrue);
     expect(game.submit('b', race), isFalse);
     expect(
         game.submit('b', {'value': 'orange', 'rev': game.revision}), isFalse);
-    final input = {'value': 'apples', 'rev': game.revision};
+    expect(jsonEncode(game.view('b')), isNot(contains('apple')));
+    final input = {'value': 'appel', 'rev': game.revision};
     expect(game.submit('a', input), isTrue);
     expect(game.submit('a', input), isFalse);
-    expect(jsonEncode(game.view('b')), isNot(contains('apple')));
-    game.judge(0);
+    expect(game.shown, {0});
     expect(game.stage, Stage.choice);
     expect(jsonEncode(game.view('b')), contains('apple'));
     expect(jsonEncode(game.view('b')), isNot(contains('pear')));
@@ -54,6 +119,7 @@ void main() {
   test('failed steal, reset after two misses, rotating teams and multipliers',
       () {
     game.join('c', 'Cat', 1);
+    readyAll();
     game.start([board, board, board]);
     game.buzz(0);
     game.judge(null);
@@ -83,6 +149,7 @@ void main() {
   });
   test('family votes are private, counted once and ties score equally', () {
     game.join('c', 'Cam', 0);
+    readyAll();
     game.poll(1);
     bool vote(String id, String answer) => game.submit(id, {
           'rev': game.revision,
@@ -102,14 +169,17 @@ void main() {
     expect(game.stage, Stage.reveal);
     expect(game.scores, [0, 30]);
   });
-  test('only the two designated players can buzz, skipping offline phones', () {
+  test('any connected teammate can win a race and claim the opening guess', () {
     game.join('c', 'Cam', 0);
+    readyAll();
     game.start([board]);
     expect(game.canBuzz('a'), isTrue);
-    expect(game.canBuzz('c'), isFalse);
-    game.players['a']!.online = false;
     expect(game.canBuzz('c'), isTrue);
-    game.buzz(0);
+    game.players['a']!.online = false;
+    expect(game.canBuzz('a'), isFalse);
+    final race = {'rev': game.revision, 'value': 'buzz'};
+    expect(game.submit('c', race), isTrue);
+    expect(game.submit('b', race), isFalse);
     expect(game.active, 'c');
   });
 
@@ -125,6 +195,14 @@ void main() {
       expect(b.answers.last.points, greaterThan(0));
     }
     expect(cards.first.answers.first.value, 859);
+    final pack = selectBoards(cards, {}, 3);
+    expect(pack.where((b) => b.fromEpisode), hasLength(2));
+    for (final card in cards) {
+      for (var i = 0; i < card.answers.length; i++) {
+        expect(card.match(card.answers[i].label), i,
+            reason: card.answers[i].label);
+      }
+    }
   });
   testWidgets('host starts a local round on a narrow screen', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
@@ -187,6 +265,9 @@ void main() {
     expect(lobby['team'], 0);
     b.add(jsonEncode({'name': 'Bee', 'team': 1}));
     await until(watch, 'name', 'Bee');
+    a.add(jsonEncode({'value': true, 'rev': lobby['rev']}));
+    b.add(jsonEncode({'value': true, 'rev': lobby['rev']}));
+    await until(watch, 'allReady', true);
     game.start([board]);
     room.update();
     final race = await until(reads, 'buzz', true);
@@ -200,9 +281,9 @@ void main() {
     final resumed = StreamIterator(rejoined);
     rejoined.add(jsonEncode({'token': id}));
     final mine = await until(resumed, 'mine', true);
-    rejoined.add(jsonEncode({'value': 'apple', 'rev': mine['rev']}));
+    rejoined.add(jsonEncode({'value': 'unknown fruit', 'rev': mine['rev']}));
     final waiting = await until(watch, 'sent', true);
     expect(waiting['slots'], [null, null, null]);
-    expect(game.guess, 'apple');
+    expect(game.guess, 'unknown fruit');
   }, timeout: const Timeout(Duration(seconds: 15)));
 }
