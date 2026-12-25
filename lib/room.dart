@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -182,8 +183,20 @@ class Room extends ChangeNotifier {
     update();
   }
 
+  Timer? _clock;
+
   void update() {
     if (_closed) return;
+    if (game.stage == Stage.countdown) {
+      _clock ??= Timer(const Duration(seconds: 1), () {
+        _clock = null;
+        game.tickCountdown();
+        update();
+      });
+    } else {
+      _clock?.cancel();
+      _clock = null;
+    }
     for (final socket in _clients.keys) {
       _send(socket);
     }
@@ -193,6 +206,7 @@ class Room extends ChangeNotifier {
   @override
   void dispose() {
     _closed = true;
+    _clock?.cancel();
     for (final socket in _clients.keys) {
       socket.close(1001);
     }

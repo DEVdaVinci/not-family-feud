@@ -381,7 +381,7 @@ class _HostState extends State<Host> {
               children: const [
                 Text(
                     '1   Pick a host to judge guesses privately. Open the join link on a TV or laptop for a public board. Leave that browser without a team.\n\n'
-                    '2   Everyone races to buzz. A top answer wins control. Otherwise the other side gets a guess. Higher points win, with ties going to the first player. Two misses restart the race.\n\n'
+                    '2   Wait for Go, then buzz and type. Guesses count in buzz order. Repeats get another try. The highest answer wins control. Earlier buzzes break ties.\n\n'
                     '3   Play or pass. Take turns finding new answers. The host accepts synonyms and marks repeats or misses as strikes. After three strikes the other side has one guess to steal.\n\n'
                     '4   Clear the board or steal to claim the revealed points. The first round pays ×1, the second ×2 and later rounds ×3. Highest total wins.\n\n'
                     '5   On paper or out loud, use the host controls for any turn. A phone can reconnect in the same tab. Keep the host on this screen throughout.')
@@ -461,8 +461,12 @@ class _HostState extends State<Host> {
                                       ? 'Lock in votes'
                                       : 'Submit answer'))
                             ]))))));
-    if (mounted && accepted == true && g.revision == rev) {
-      act(() => g.hostAnswer(ballot ? values : values.first));
+    if (mounted && accepted == true) {
+      act(() => g.submit(Game.hostId, {
+            'rev': rev,
+            'typed': !ballot,
+            'value': ballot ? values : values.first,
+          }));
     }
   }
 
@@ -519,6 +523,17 @@ class _HostState extends State<Host> {
 
   List<Widget> play() {
     final phase = g.stage;
+    if (phase == Stage.countdown) {
+      return [
+        card([
+          title('Get ready to buzz'),
+          gap,
+          Center(child: title('${g.countdown}', 72)),
+          gap,
+          const Text('Wait for the question, then buzz in.')
+        ])
+      ];
+    }
     final player = g.players[g.active];
     return [
       if (phase != Stage.finish) ...[
@@ -559,7 +574,16 @@ class _HostState extends State<Host> {
             (g.hostPlayer == null || player?.online != true))
           pair(button('Play', () => act(() => g.choose(false))),
               button('Pass', () => act(() => g.choose(true)), mint)),
+        if (g.position(Game.hostId) > 1) ...[
+          Text('In line • ${g.position(Game.hostId) - 1} ahead of you'),
+          if (g.queued(Game.hostId))
+            const Text('Answer saved')
+          else
+            button('Type your guess', () => hostEntry(), mint),
+        ],
         if (g.playing && g.active == Game.hostId) ...[
+          if (g.retry)
+            const Text('Already guessed! Try again. You keep your turn.'),
           if (g.guess != null) ...[
             Text('“${g.guess}” • No new match'),
             button('Miss / repeat', () => act(() => g.judge(null)), coral)

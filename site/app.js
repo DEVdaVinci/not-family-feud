@@ -93,8 +93,19 @@ window.hostAnswer=value=>{
   update();
   if(stage!=='lobby')window.scrollTo(0,0);
 };
+let countdownTimer;
 function draw(){
   const s=roomCode?withGuests(read('host')):read('host');
+  if(s.countdown){
+    countdownTimer??=setTimeout(()=>{
+      countdownTimer=null;
+      call('tick');
+      update();
+    },1000);
+  }else{
+    clearTimeout(countdownTimer);
+    countdownTimer=null;
+  }
   window.isScorekeeper=true;
   render(s);
   drawHost(s);
@@ -197,7 +208,7 @@ function accept(conn){
       conn.portraitList=null;
       connections.set(conn,id);
       conn.send(JSON.stringify({token:id}));
-    }else if(!window.command(JSON.stringify({op:'submit',id,value:m.value,rev:m.rev}))){
+    }else if(!window.command(JSON.stringify({op:'submit',id,value:m.value,typed:m.typed,rev:m.rev}))){
       if(m.value==='buzz'||m.value==='practice')return;
       warn('Turn changed. Check the board.');
       return;

@@ -127,7 +127,7 @@ function setupMenu(){
   el('launchSolo').onclick=()=>{
     hosting=solo=true;
     enter();
-    move('start',3);
+    move('startSolo',3);
   };
   document.addEventListener('click',()=>{
     if(opts.sound && window.AudioContext){
@@ -208,7 +208,7 @@ window.showStage=s=>{
   if(s.buzz && !el('controls').querySelector('.buzz'))window.scrollTo(0,0);
   studio.replaceChildren();
   el('slots').hidden=true;
-  el('game').dataset.phase=s.stage;
+  el('game').dataset.phase=s.buzz?'buzz':s.stage;
   el('game').classList.toggle('judge',hosting&&!s.name);
   const lobby=s.stage==='lobby',finish=s.stage==='finish';
   if(lobby&&!solo&&(roomCode||!hosting)){
@@ -236,7 +236,12 @@ window.showStage=s=>{
     put(d,'strong','Best');put(d,'b',Math.max(personal,Number(loadPref('best',0))));
   }else podium(stage,s,1);
   const screen=put(stage,'section','','board');
-  if(lobby||s.stage==='poll'||finish){
+  if(s.countdown){
+    put(screen,'h2','Get ready');
+    put(screen,'div',s.countdown,'countIn');
+    put(screen,'p','Tap when the buzzer opens.');
+    previousRound=null;
+  }else if(lobby||s.stage==='poll'||finish){
     if(lobby){
       const ready=s.cast.filter(p=>p[4]).length;
       const both=[0,1].every(side=>s.cast.some(p=>p[1]===side));
@@ -292,7 +297,7 @@ window.showStage=s=>{
 function playSolo(s,box){
   if(s.stage==='finish'){
     put(box,'p','Your best score: '+loadPref('best',0));
-    button(box,'Play again',()=>{personal=0;soloRound=-1;move('start',3)});
+    button(box,'Play again',()=>{personal=0;soloRound=-1;move('startSolo',3)});
     return;
   }
   if(soloDone){
@@ -392,6 +397,7 @@ function drawHost(s){
     action('New match','lobby');
     return;
   }
+  if(s.countdown)return;
   if(s.stage==='buzz'){
     if(s.name)return;
     if(s.cast.some(p=>p[2])){

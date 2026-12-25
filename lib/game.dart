@@ -68,7 +68,18 @@ List<Board> selectBoards(List<Board> deck, Set<Board> used, int count) {
   return chosen;
 }
 
-enum Stage { lobby, poll, buzz, duel, choice, play, steal, reveal, finish }
+enum Stage {
+  lobby,
+  poll,
+  countdown,
+  buzz,
+  duel,
+  choice,
+  play,
+  steal,
+  reveal,
+  finish
+}
 
 class Player {
   Player(this.name, this.team);
@@ -89,8 +100,8 @@ class Game {
     return join(hostId, nickname.trim().isEmpty ? 'Host' : nickname.trim(), -1);
   }
 
-  bool hostAnswer(Object value) =>
-      submit(hostId, {'rev': revision, 'value': value});
+  bool hostAnswer(Object value) => submit(hostId,
+      {'rev': revision, 'value': value, 'typed': playing && !canBuzz(hostId)});
 
   Game(this.deck, this.prompts);
   final List<Board> deck;
@@ -105,6 +116,27 @@ class Game {
   Stage stage = Stage.lobby;
   int revision = 0, round = 0, team = 0, strikes = 0, bonus = 1, awarded = 0;
   int? firstPoints, winner;
+  int countdown = 0;
+  int _buzzRev = 0;
+  final _line = <String>[];
+  final _pending = <String, String>{};
+  final _used = <String>{};
+  String? _leader;
+  int _best = 0;
+  bool retry = false;
+
+  int position(String id) => _line.indexOf(id) + 1;
+  bool queued(String id) => _pending.containsKey(id);
+  void _clearRace() {
+    _line.clear();
+    _pending.clear();
+    _used.clear();
+    _leader = null;
+    _best = 0;
+    retry = false;
+    countdown = 0;
+  }
+
   String? active, guess;
   int? lastJudgment;
   int judgmentNumber = 0;
@@ -210,9 +242,11 @@ class Game {
       case Stage.poll:
         return 'Answer in private';
       case Stage.buzz:
-        return 'Buzz in! First to buzz gets the opening guess.';
+        return 'Go! Buzz in now.';
+      case Stage.countdown:
+        return 'Get ready to buzz';
       case Stage.duel:
-        return '$who • Opening guess';
+        return '$who • Opening guess${_line.length > 1 ? ' • ${_line.length - 1} waiting' : ''}';
       case Stage.choice:
         return '${teams[team]} chooses play or pass';
       case Stage.play:
@@ -277,7 +311,7 @@ class Game {
     return result;
   }
 
-  void start(List<Board> selection) {
+  void start(List<Board> selection, {bool solo = false}) {
     if (stage == Stage.lobby && players.isNotEmpty && !allReady) return;
     if (selection.isEmpty || !(stage == Stage.lobby || stage == Stage.poll)) {
       return;
@@ -287,10 +321,10 @@ class Game {
     rounds = selection;
     round = 0;
     scores.setAll(0, [0, 0]);
-    _open();
+    _open(solo: solo && players.isEmpty);
   }
 
-  void _open() {
+  void _open({bool solo = false}) {
     lastJudgment = null;
     strikes = 0;
     bonus = min(3, round + 1);
@@ -299,12 +333,28 @@ class Game {
     winner = null;
     active = null;
     guess = null;
-    stage = Stage.buzz;
-    revision++;
+    _clearRace();
+    countdown = solo ? 0 : 3;
+    stage = countdown > 0 ? Stage.countdown : Stage.buzz;
+    _buzzRev = ++revision;
+  }
+
+  void tickCountdown() {
+    if (stage != Stage.countdown) return;
+    if (--countdown == 0) {
+      stage = Stage.buzz;
+      _buzzRev = ++revision;
+    }
   }
 
   void buzz(int side, {String? player}) {
-    if (stage != Stage.buzz) return;
+    if (player != null) {
+      if (!canBuzz(player)) return;
+      _line.add(player);
+      if (_line.length > 1) return;
+    } else if (stage != Stage.buzz) {
+      return;
+    }
     team = side;
     active = player ?? representative(team);
     stage = Stage.duel;
@@ -333,6 +383,58 @@ class Game {
     stage = Stage.reveal;
   }
 
+  // Only the front answer can reach the board or the host's judging desk.
+  void _resolveFront() {
+    final value = _pending.remove(active);
+    if (value == null) return;
+    final index = board.match(value);
+    if (shown.contains(index) || _used.contains(value.toLowerCase())) {
+      retry = true;
+      revision++;
+    } else if (index >= 0) {
+      judge(index);
+    } else {
+      guess = value;
+      revision++;
+    }
+  }
+
+  void _advanceLine(int points) {
+    final id = _line.removeAt(0);
+    if (points > _best) {
+      _leader = id;
+      _best = points;
+    }
+    // Preserve the opposing side's opening try if only one player buzzed.
+    if (_line.isEmpty &&
+        firstPoints == null &&
+        points < board.answers.first.points) {
+      final other = representative(1 - team);
+      if (other != null) _line.add(other);
+    }
+    firstPoints ??= points;
+    _line.removeWhere((id) => !players[id]!.online && !queued(id));
+    if (_line.isNotEmpty && shown.length < board.answers.length) {
+      active = _line.first;
+      team = players[active]!.team;
+      _resolveFront();
+      return;
+    }
+    final best = _leader;
+    _clearRace();
+    if (best == null) {
+      _open();
+      return;
+    }
+    team = players[best]!.team;
+    if (shown.length == board.answers.length) {
+      _award(team);
+    } else {
+      active = players[best]!.online ? best : representative(team);
+      stage = Stage.choice;
+    }
+  }
+
   // The host can also judge an out-loud answer for a disconnected player.
   void judge(int? index) {
     if (!playing ||
@@ -340,13 +442,17 @@ class Game {
             (index < 0 ||
                 index >= board.answers.length ||
                 shown.contains(index)))) return;
+    if (guess != null && _line.isNotEmpty) _used.add(guess!.toLowerCase());
     guess = null;
+    retry = false;
     revision++;
     lastJudgment = index ?? -1;
     judgmentNumber++;
     if (index != null) shown.add(index);
     final points = index == null ? 0 : board.answers[index].points;
-    if (stage == Stage.duel) {
+    if (_line.isNotEmpty) {
+      _advanceLine(points);
+    } else if (stage == Stage.duel) {
       if (firstPoints == null && points < board.answers.first.points) {
         firstPoints = points;
         team = 1 - team;
@@ -383,7 +489,7 @@ class Game {
       revision++;
     } else {
       round++;
-      _open();
+      _open(solo: true);
     }
   }
 
@@ -399,6 +505,7 @@ class Game {
   }
 
   void lobby() {
+    _clearRace();
     stage = Stage.lobby;
     rounds = [];
     for (final p in players.values) {
@@ -413,12 +520,43 @@ class Game {
     revision++;
   }
 
-  bool canBuzz(String id) => stage == Stage.buzz && players[id]?.online == true;
+  bool canBuzz(String id) =>
+      players[id]?.online == true &&
+      (stage == Stage.buzz ||
+          (stage == Stage.duel &&
+              _line.isNotEmpty &&
+              lastJudgment == null &&
+              !_line.contains(id)));
 
   bool submit(String id, Map message) {
     final p = players[id];
-    if (p == null || !p.online || message['rev'] != revision) return false;
+    if (p == null || !p.online) return false;
     final value = message['value'];
+    final rev = message['rev'];
+    if (value == 'buzz' && message['typed'] != true) {
+      if (!canBuzz(id)) return false;
+      // Simultaneous taps may carry the revision from before the first tap.
+      if (rev != _buzzRev && rev != revision) return false;
+      buzz(p.team, player: id);
+      return true;
+    }
+    if (_line.contains(id)) {
+      // A waiting player's draft survives earlier judgments in this race.
+      if (rev is! int ||
+          rev <= _buzzRev ||
+          rev > revision ||
+          (retry && active == id && rev != revision) ||
+          queued(id) ||
+          (active == id && guess != null) ||
+          value is! String ||
+          value.trim().isEmpty ||
+          value.length > 60) return false;
+      if (active == id) retry = false;
+      _pending[id] = value.trim();
+      if (id == active) _resolveFront();
+      return true;
+    }
+    if (rev != revision) return false;
     if (stage == Stage.lobby && practiceOpen && value == 'practice') {
       practiceWinner = p.name;
       practiceOpen = false;
@@ -443,10 +581,6 @@ class Game {
             item is String && item.trim().isNotEmpty && item.length <= 32)) {
       p.ballot = value.cast<String>();
       // All ballots share one revision so concurrent votes can arrive together.
-      return true;
-    }
-    if (canBuzz(id) && value == 'buzz') {
-      buzz(p.team, player: id);
       return true;
     }
     if (active != id || value is! String) return false;
@@ -491,7 +625,11 @@ class Game {
         'practiceWinner': practiceWinner,
       },
       'mine': active == id,
-      'sent': guess != null,
+      'sent':
+          queued(id) || (guess != null && (active == id || position(id) == 0)),
+      'place': position(id),
+      'retry': retry && active == id,
+      'countdown': countdown,
       'cast': [
         for (final p in players.values)
           [p.name, p.team, p.online, p.ballot != null, p.ready]
@@ -504,7 +642,7 @@ class Game {
           players.values.map((p) => '${p.name} · ${teams[p.team]}').toList(),
       if (stage == Stage.poll)
         'poll': p != null && p.ballot == null ? survey : [],
-      if (rounds.isNotEmpty) ...{
+      if (rounds.isNotEmpty && stage != Stage.countdown) ...{
         'round': round + 1,
         'total': rounds.length,
         'question': board.question,

@@ -62,6 +62,8 @@ button+button{background:#6bdfcf}button:disabled{opacity:.45}
   #lobbyRoster .lobbyPlayer{min-height:45px;padding:4px 9px}
   #lobbyRoster .totals{font-size:.89rem}
 }
+.countIn{font-size:clamp(4rem,14vw,7rem);font-weight:900;line-height:1.1;text-align:center;color:#ffd36a}
+#controls .queueNote{flex-basis:100%;text-align:center;font-weight:bold}
 </style>
 <header>Poll Party <small id="player"></small></header>
 <p id="connection" role="alert">Connecting…</p>
@@ -177,7 +179,7 @@ function render(s){
     el('meta').textContent='';
     el('status').textContent='';
   }
-  const signature=[s.name||s.stage!=='lobby'?s.rev:'joining',s.stage,s.name,s.team,s.buzz,s.mine,s.poll?.length,s.isReady,s.practiceOpen,s.stage==='lobby'?JSON.stringify(s.teams):''].join('/');
+  const signature=[s.name||s.stage!=='lobby'?s.rev:'joining',s.stage,s.name,s.team,s.buzz,s.mine,s.countdown,s.place,s.sent,s.retry,s.poll?.length,s.isReady,s.practiceOpen,s.stage==='lobby'?JSON.stringify(s.teams):''].join('/');
   if(last===signature)return;
   last=signature;
   const draft=box.querySelector('input')?.value;
@@ -193,7 +195,7 @@ function render(s){
     field.autocomplete='off';
     return field;
   }
-  const answer=value=>window.isScorekeeper?window.hostAnswer(value):send({value,rev:s.rev,...(value===true?{face:window.getPortrait?.()}:{})});
+  const answer=(value,typed=false)=>window.isScorekeeper?window.hostAnswer(value):send({value,typed,rev:s.rev,...(value===true?{face:window.getPortrait?.()}:{})});
   if(!s.name){
     if(s.stage!=='lobby'){put(box,'small','Watching • Join a team in the next lobby.');return;}
     const name=input('Nickname',18);
@@ -224,6 +226,8 @@ function render(s){
       if(empty)empty.focus();
       else answer(fields.map(f=>f.value));
     });
+  }else if(s.countdown){
+    if(!window.showStage)put(box,'div',s.countdown,'countIn');
   }else if(s.buzz)action('Buzz in',event=>{
     event.currentTarget.disabled=true;
     answer('buzz');
@@ -231,9 +235,14 @@ function render(s){
   else if(s.mine&&s.stage==='choice'){
     action('Play',()=>answer('play'));
     action('Pass',()=>answer('pass'));
-  }else if(s.mine&&!s.sent){
+  }else if(s.place&&s.sent&&!s.mine){
+    put(box,'p','Answer saved • '+(s.place-1)+' ahead of you','queueNote');
+  }else if((s.mine||s.place)&&!s.sent){
+    if(s.retry)put(box,'p','Already guessed! Try another answer. You keep your turn.','queueNote');
+    else if(s.place)put(box,'p',s.mine?'You’re up!':'#'+s.place+' in line • Send your guess now','queueNote');
     const field=input('Your guess',60);
-    const submit=()=>{if(field.value.trim())answer(field.value)};
+    if(s.place && draft && !s.retry)field.value=draft;
+    const submit=()=>{if(field.value.trim())answer(field.value,true)};
     field.onkeydown=e=>{if(e.key==='Enter')submit()};
     action(window.isScorekeeper?'Submit answer':'Send to host',submit);
   }else if(s.mine&&s.sent&&!window.isScorekeeper)put(box,'small','Waiting for the host to judge.');

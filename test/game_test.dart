@@ -26,6 +26,14 @@ void main() {
     }
   }
 
+  void go() {
+    for (var i = 3; i > 0; i--) {
+      expect(game.countdown, i);
+      game.tickCountdown();
+    }
+    expect(game.stage, Stage.buzz);
+  }
+
   test('both teams must be present and ready, including after reconnect', () {
     game.players.remove('b');
     readyAll();
@@ -104,6 +112,7 @@ void main() {
         isTrue);
     expect(game.tally().single.answers, hasLength(2));
     game.start([board]);
+    go();
     expect(game.hostAnswer('buzz'), isTrue);
     expect(game.hostAnswer('apple'), isTrue);
     expect(game.stage, Stage.choice);
@@ -132,6 +141,7 @@ void main() {
     game.start([board]);
     expect(game.practiceOpen, isFalse);
     expect(game.practiceWinner, isNull);
+    go();
     expect(game.canBuzz('b'), isTrue);
   });
 
@@ -154,13 +164,98 @@ void main() {
     expect(tie.match(''), -1);
   });
 
-  test('private phones, first buzz wins and stale input cannot change turns',
+  test('early taps are discarded and queued guesses resolve privately in order',
+      () {
+    game.join('c', 'Cam', 0);
+    readyAll();
+    game.start([board]);
+    final early = {'rev': game.revision, 'value': 'buzz'};
+    expect(game.view('a'), isNot(contains('question')));
+    expect(game.submit('b', early), isFalse);
+    go();
+    expect(game.submit('b', early), isFalse);
+    expect(game.strikes, 0);
+    final tap = {'rev': game.revision, 'value': 'buzz'};
+    for (final id in ['a', 'b', 'c']) {
+      expect(game.submit(id, tap), isTrue);
+    }
+    expect(game.submit('b', tap), isFalse);
+    final rev = game.revision;
+    bool send(String id, String value) =>
+        game.submit(id, {'rev': rev, 'value': value});
+    expect(send('c', 'pear'), isTrue);
+    expect(send('b', 'apple'), isTrue);
+    expect(send('b', 'berry'), isFalse);
+    expect(jsonEncode(game.view('a')), isNot(contains('pear')));
+    expect(game.view('c')['place'], 3);
+    expect(game.shown, isEmpty);
+    expect(send('a', 'appel'), isTrue);
+    expect(game.shown, {0});
+    expect(game.active, 'b');
+    expect(game.view('b')['retry'], isTrue);
+    expect(game.view('c')['sent'], isTrue);
+    expect(send('b', 'berry'), isFalse);
+    expect(game.submit('b', {'rev': game.revision, 'value': 'berry'}), isTrue);
+    expect(game.shown.toList(), [0, 1, 2]);
+    expect(game.strikes, 0);
+    expect(game.stage, Stage.reveal);
+    expect(game.scores, [60, 0]);
+    game.lobby();
+    expect(game.position('b'), 0);
+  });
+
+  test('a draft can arrive after a prior judgment and a restart invalidates it',
       () {
     readyAll();
     game.start([board]);
+    go();
+    final tap = {'rev': game.revision, 'value': 'buzz'};
+    expect(game.submit('a', tap), isTrue);
+    expect(game.submit('b', tap), isTrue);
+    final draft = {'rev': game.revision, 'value': 'mango'};
+    expect(game.submit('a', {'rev': game.revision, 'value': 'peach'}), isTrue);
+    game.judge(null);
+    expect(game.submit('b', draft), isTrue);
+    expect(game.guess, 'mango');
+    game.judge(null);
+    expect(game.stage, Stage.countdown);
+    go();
+    expect(game.submit('a', tap), isFalse);
+    expect(game.submit('b', {'rev': game.revision, 'value': 'buzz'}), isTrue);
+    expect(game.submit('b', draft), isFalse);
+    expect(game.guess, isNull);
+  });
+
+  test('host can queue a guess while a previous miss awaits judgment', () {
+    game.players.clear();
+    game.seatHost('Host');
+    game.join('b', 'Bob', 1 - game.hostPlayer!.team);
+    readyAll();
+    game.start([board]);
+    go();
+    bool send(String value) =>
+        game.submit('b', {'rev': game.revision, 'value': value});
+    expect(send('buzz'), isTrue);
+    expect(game.hostAnswer('buzz'), isTrue);
+    expect(game.hostAnswer('Peach'), isTrue);
+    expect(send('peach'), isTrue);
+    expect(game.guess, 'peach');
+    game.judge(null);
+    expect(game.retry, isTrue);
+    expect(game.hostAnswer('berry'), isTrue);
+    expect(game.stage, Stage.choice);
+    expect(game.active, Game.hostId);
+  });
+
+  test(
+      'private phones, first buzz gets priority and stale input cannot change turns',
+      () {
+    readyAll();
+    game.start([board]);
+    go();
     final race = {'value': 'buzz', 'rev': game.revision};
     expect(game.submit('a', race), isTrue);
-    expect(game.submit('b', race), isFalse);
+    expect(game.submit('a', race), isFalse);
     expect(
         game.submit('b', {'value': 'orange', 'rev': game.revision}), isFalse);
     expect(jsonEncode(game.view('b')), isNot(contains('apple')));
@@ -191,10 +286,11 @@ void main() {
     game.join('c', 'Cat', 1);
     readyAll();
     game.start([board, board, board]);
+    go();
     game.buzz(0);
     game.judge(null);
     game.judge(null);
-    expect(game.stage, Stage.buzz);
+    go();
     game.buzz(0);
     game.judge(2);
     game.judge(1);
@@ -209,6 +305,7 @@ void main() {
     for (final multiplier in [2, 3]) {
       game.next();
       expect(game.bonus, multiplier);
+      go();
       game.buzz(0);
       game.judge(0);
       game.choose(false);
@@ -232,6 +329,7 @@ void main() {
     expect(game.tally(), isEmpty);
     expect(vote('c', 'Berry'), isTrue);
     game.start(game.tally());
+    go();
     expect(game.board.answers.first.value, 2);
     game.buzz(0);
     game.judge(1);
@@ -243,13 +341,15 @@ void main() {
     game.join('c', 'Cam', 0);
     readyAll();
     game.start([board]);
+    go();
     expect(game.canBuzz('a'), isTrue);
     expect(game.canBuzz('c'), isTrue);
     game.players['a']!.online = false;
     expect(game.canBuzz('a'), isFalse);
     final race = {'rev': game.revision, 'value': 'buzz'};
     expect(game.submit('c', race), isTrue);
-    expect(game.submit('b', race), isFalse);
+    expect(game.submit('b', race), isTrue);
+    expect(game.position('b'), 2);
     expect(game.active, 'c');
   });
 
@@ -286,7 +386,14 @@ void main() {
     ], prompts: const [], html: ''));
     await tester.tap(find.text('Play published polls'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Buzz in!'), findsOneWidget);
+    expect(find.text('Get ready to buzz'), findsOneWidget);
+    expect(find.text('Name a fruit'), findsNothing);
+    for (var i = 3; i > 0; i--) {
+      expect(find.text('$i'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Buzz in now'), findsOneWidget);
     expect(find.text('apple'), findsNothing);
     await tester.tap(find.text('Coral').last);
     await tester.pumpAndSettle();
@@ -349,6 +456,7 @@ void main() {
     await until(watch, 'allReady', true);
     game.start([board]);
     room.update();
+    await until(reads, 'countdown', 3);
     final race = await until(reads, 'buzz', true);
     a.add(jsonEncode({'value': 'buzz', 'rev': race['rev']}));
     final duel = await until(watch, 'stage', 'duel');

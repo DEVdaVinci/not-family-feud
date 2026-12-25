@@ -44,9 +44,13 @@ void main() {
       case 'tally':
         g.start(g.tally());
         break;
+      case 'startSolo':
       case 'start':
         final boards = selectBoards(deck, used, value);
-        g.start(boards);
+        g.start(boards, solo: m['op'] == 'startSolo');
+        break;
+      case 'tick':
+        g.tickCountdown();
         break;
       case 'buzz':
         g.buzz(value);
@@ -73,7 +77,7 @@ void main() {
           'players':[for(final e in g.players.entries)
             [e.key,e.value.name,e.value.team,e.value.online,e.value.ballot != null]],
           if(g.stage == Stage.poll) 'ready':g.tally().length,
-          if(g.rounds.isNotEmpty) ...{
+          if(g.rounds.isNotEmpty && g.stage != Stage.countdown) ...{
             'answers':[for(final a in g.board.answers) [a.label,a.points,a.value]],
             'source':g.board.source,
             'topic':g.board.topic,
