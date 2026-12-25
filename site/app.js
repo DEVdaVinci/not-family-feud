@@ -35,10 +35,26 @@ if('serviceWorker' in navigator){
     };
   }).catch(()=>el('problem').textContent='Offline installation unavailable. Open the secure game link again.');
 }
+function installState(){
+  const installed=window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const embedded=/; wv\)/.test(navigator.userAgent);
+  el('installHelp').hidden=installed||embedded;
+  el('install').hidden=installed||embedded||!installPrompt;
+  if(installed||embedded)el('installStatus').textContent='Running in the app';
+  else if(/Android/.test(navigator.userAgent)){
+    el('installStatus').textContent='For an app icon in your app drawer, choose Install in Chrome. If you only see Create shortcut, open this link in Chrome directly.';
+  }
+}
+installState();
+window.addEventListener('appinstalled',()=>{
+  el('installHelp').hidden=true;
+  el('install').hidden=true;
+  el('installStatus').textContent='Installation started. Look for Poll Party in your apps.';
+});
 window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();
   installPrompt=event;
-  el('install').hidden=false;
+  installState();
 });
 el('install').onclick=async()=>{
   if(installPrompt)await installPrompt.prompt();
@@ -46,7 +62,13 @@ el('install').onclick=async()=>{
   installPrompt=null;
 };
 
+async function stayAwake(){
+  if(!hosting || document.hidden || !navigator.wakeLock)return;
+  try{await navigator.wakeLock.request('screen')}catch{}
+}
+document.addEventListener('visibilitychange',stayAwake);
 function enter(){
+  stayAwake();
   el('home').hidden=true;
   el('game').hidden=false;
   el('updates').hidden=true;
@@ -66,68 +88,14 @@ function move(op,value){
 }
 function draw(){
   const s=read('host');
+  window.isScorekeeper=true;
   render(s);
-  const box=el('controls');
-  box.replaceChildren();
-  el('slots').hidden=true;
-  const action=(title,op,value,css)=>button(box,title,()=>move(op,value),css);
-  el('room').hidden=s.stage!=='lobby';
-  if(s.stage==='lobby'){
-    el('status').textContent='Pick a match';
-    const select=put(box,'select','');
-    select.setAttribute('aria-label','Rounds');
-    for(const n of [3,5,7]){
-      const opt=put(select,'option',n+' rounds');
-      opt.value=n;
-      opt.selected=n===count;
-    }
-    select.onchange=()=>count=Number(select.value);
-    action('Play published polls','start',count).onclick=()=>move('start',count);
-    if(s.players.length>=2)button(box,'Poll the family',()=>move('poll',count),'mint');
-    for(const [id,name,side,online] of s.players){
-      button(box,name+' · '+s.teams[side]+(online?'':' · Offline')+'   ×',()=>{
-        if(!confirm('Remove '+name+'?'))return;
-        for(const [conn,key] of connections)if(key===id)conn.close();
-        move('remove',id);
-      },'alt');
-    }
-    put(box,'small','Use one device for spoken answers or invite phones below. Keep this screen private and awake.');
-    return;
-  }
-  if(s.stage==='poll'){
-    put(box,'p',s.players.filter(p=>p[4]).length+' of '+s.players.length+' ballots in');
-    action('Play '+s.ready+' ready boards','tally').disabled=!s.ready;
-    return;
-  }
-  if(s.stage==='finish'){
-    action('New match','lobby');
-    return;
-  }
-  if(s.stage==='buzz'){
-    s.teams.forEach((t,i)=>action(t,'buzz',i,i?'mint':'coral'));
-  }else if(s.stage==='choice'){
-    action('Play','choose',false);
-    action('Pass','choose',true);
-  }else if(s.stage==='reveal'){
-    action(s.round===s.total?'Final scores':'Next round','next');
-    put(box,'small',s.credit+' · '+s.source);
-  }else{
-    put(box,'p',s.guess||'Wait for a phone or listen for a spoken guess.');
-    button(box,secret?'Hide answers':'Judge guess',()=>{secret=!secret;draw()});
-    action(s.stage==='steal'?'Steal missed':'Miss / repeat','judge',null,'coral');
-  }
-  s.answers.forEach(([label,points,raw],i)=>{
-    const hit=s.slots[i]?.[2];
-    const show=hit||s.stage==='reveal'||secret;
-    const line=(i+1)+'    '+(show?label+' · '+points+' pts':'•••••');
-    if(secret&&!hit)action(line,'judge',i,'mint');
-    else put(box,'div',line+(s.stage==='reveal'?' · '+raw+' '+s.credit.split(' • ')[0]:''),hit?'slot hit':'slot');
-  });
+  drawHost(s);
 }
 function update(){
   draw();
   for(const [conn,id] of connections){
-    if(conn.open)conn.send(JSON.stringify(read('view',id)));
+    if(conn.open)conn.send(JSON.stringify(playerView(id,conn)));
   }
 }
 function accept(conn){
@@ -140,9 +108,9 @@ function accept(conn){
   }
   conn.on('close',drop);
   conn.on('error',drop);
-  conn.on('open',()=>conn.send(JSON.stringify(read('view',''))));
+  conn.on('open',()=>conn.send(JSON.stringify(playerView('',conn))));
   conn.on('data',raw=>{
-    if(!connections.has(conn)||typeof raw!=='string'||raw.length>4096)return;
+    if(!connections.has(conn)||typeof raw!=='string'||raw.length>(connections.get(conn)?4096:18000))return;
     let m;
     try{m=JSON.parse(raw)}catch{return}
     if(!m||typeof m!=='object')return;
@@ -161,6 +129,8 @@ function accept(conn){
         for(const [old,key] of connections)if(key===id){connections.delete(old);old.close()}
         callJoin(id,'',0);
       }
+      if(!resume)portraits.set(id,validFace(m.face)?m.face:connections.size%8);
+      conn.portraitList=null;
       connections.set(conn,id);
       conn.send(JSON.stringify({token:id}));
     }else if(!window.command(JSON.stringify({op:'submit',id,value:m.value,rev:m.rev}))){
@@ -173,21 +143,76 @@ function accept(conn){
 function callJoin(id,name,team){
   return window.command(JSON.stringify({op:'join',id,name,team}));
 }
+function relay(){
+  const urls=el('turnUrl').value.trim();
+  const username=el('turnUser').value.trim();
+  const credential=el('turnPassword').value;
+  if(!urls&&!username&&!credential)return null;
+  if(!/^turns?:[^\s@/]+$/i.test(urls)||!username||!credential){
+    throw Error('Enter a TURN address, username and temporary password, or clear all three.');
+  }
+  return {urls,username,credential};
+}
+
+// Test allocation before sharing a room. Nothing is written to the room URL.
+el('testTurn').onclick=async()=>{
+  const label=el('turnResult');
+  let probe;
+  try{
+    const server=relay();
+    if(!server){label.textContent='Enter the relay details first.';return}
+    probe=new RTCPeerConnection({iceServers:[server],iceTransportPolicy:'relay'});
+    el('testTurn').disabled=true;
+    label.textContent='Checking relay…';
+    const available=new Promise(resolve=>{
+      const timer=setTimeout(()=>resolve(false),12000);
+      probe.onicecandidate=event=>{
+        if(!event.candidate || event.candidate.type==='relay'){
+          clearTimeout(timer);
+          resolve(!!event.candidate);
+        }
+      };
+    });
+    probe.createDataChannel('check');
+    await probe.setLocalDescription(await probe.createOffer());
+    label.textContent=await available?'Relay available. Open your room.':'Relay unavailable. Check the address, credentials and network.';
+  }catch{
+    label.textContent='Check the TURN address and temporary credentials.';
+  }finally{
+    probe?.close();
+    el('testTurn').disabled=false;
+  }
+};
+function connectionOptions(server=null){
+  const iceServers=[{urls:'stun:stun.l.google.com:19302'}];
+  if(server)iceServers.push(server);
+  return {secure:true,config:{iceServers,sdpSemantics:'unified-plan'}};
+}
 function invite(){
   const panel=el('room');
+  let server;
+  try{server=relay()}catch(error){
+    el('relaySettings').open=true;
+    el('turnResult').textContent=error.message;
+    return;
+  }
+  el('relaySettings').hidden=true;
   panel.replaceChildren();
   put(panel,'p','Connecting to the room service…');
   roomCode=makeCode();
-  peer=new Peer(prefix+roomCode,{secure:true});
+  peer=new Peer(prefix+roomCode,connectionOptions(server));
   peer.on('connection',accept);
   peer.on('open',()=>{
     panel.replaceChildren();
-    put(panel,'small','Join with this code');
+    put(panel,'small',server?'Join with this code • Relay configured':'Join with this code');
     put(panel,'p','');
     put(panel,'strong',roomCode);
+    put(panel,'p','Send this code to your players. Wait for both teams before you start.');
+    const card=put(panel,'details','');
+    put(card,'summary','Show QR code');
     const url=new URL('./',location.href);
     url.hash=roomCode;
-    const qr=put(panel,'canvas','');
+    const qr=put(card,'canvas','');
     qr.id='qr';
     QRCode.toCanvas(qr,url.href,{width:200});
     button(panel,'Copy room link',async e=>{
@@ -200,25 +225,42 @@ function invite(){
     if(err.type==='peer-unavailable'||err.type==='webrtc')return;
     panel.replaceChildren();
     put(panel,'p','Couldn’t open the room. Check your internet or play out loud.');
+    el('relaySettings').hidden=false;
     button(panel,'Retry',()=>{peer.destroy();invite()});
   });
 }
 function join(code){
+  code=code.replace(/[\s-]/g,'').toUpperCase();
   if(!/^[A-HJ-NP-Z2-9]{8}$/.test(code)){
     el('problem').textContent='Enter the eight characters on the host screen.';
     return;
   }
+  let relayServer;
+  try{relayServer=relay()}catch(error){
+    el('relaySettings').open=true;
+    el('turnResult').textContent=error.message;
+    return;
+  }
   history.replaceState(null,'','#'+code);
+  // A typed code changes the room after the shared controller script runs.
+  key='party'+location.hash;
+  try{token=sessionStorage.getItem(key)||''}catch{token=''}
   enter();
   let channel;
+  let misses=0;
+  el('connection').textContent='Connecting to the host…';
   function retryJoin(){
     if(retry)return;
     connected=false;
     el('controls').inert=true;
-    el('connection').textContent='Looking for the host… Check the code and Wi-Fi.';
+    misses++;
+    el('connection').textContent=misses<3
+      ? 'Trying again… Check the room code and keep the host online.'
+      : 'Still trying. Ask the host to keep the game open. Try another internet connection. If direct play is blocked, the host can open a new room with a relay.';
     retry=setTimeout(()=>{retry=null;link()},2500);
   }
   function link(){
+    if(peer.destroyed)return;
     if(peer.disconnected){peer.reconnect();return}
     channel=peer.connect(prefix+code,{reliable:true,serialization:'json'});
     const current=channel;
@@ -228,6 +270,7 @@ function join(code){
       if(current!==channel){current.close();return}
       clearTimeout(retry);retry=null;
       connected=true;
+      misses=0;
       socket={readyState:1,send:data=>current.send(data)};
       el('connection').textContent='';
       el('controls').inert=false;
@@ -241,13 +284,14 @@ function join(code){
         try{sessionStorage.setItem(key,token)}catch{}
       }else if(!token||data.name||data.warning){
         if(!data.name){token='';try{sessionStorage.removeItem(key)}catch{}}
+        if(data.faces)remoteFaces=data.faces;
         render(data);
       }
     });
     current.on('close',()=>{if(channel===current)retryJoin()});
     current.on('error',()=>{if(channel===current)retryJoin()});
   }
-  peer=new Peer({secure:true});
+  peer=new Peer(connectionOptions(relayServer));
   peer.on('open',()=>{if(!connected)link()});
   peer.on('error',err=>{
     if(peer.destroyed)el('connection').textContent='Room service unavailable. Go back and try again.';
@@ -255,6 +299,12 @@ function join(code){
   });
 }
 window.boot=()=>{
+  setupMenu();
+  if(/; wv\)/.test(navigator.userAgent)){
+    const local=put(el('home'),'a','Offline & local Wi-Fi host');
+    local.href='./?wifi';
+    local.className='nativeLink';
+  }
   el('problem').textContent='';
   el('hostNow').disabled=el('joinNow').disabled=false;
   el('hostNow').onclick=()=>{
@@ -262,16 +312,19 @@ window.boot=()=>{
     enter();
     draw();
     el('room').hidden=false;
+    el('studio').after(el('room'));
+    el('room').after(el('relaySettings'));
+    el('relaySettings').hidden=false;
     button(el('room'),'Connect phones',invite,'mint');
   };
   el('joinNow').onclick=()=>join(el('code').value.trim().toUpperCase());
   const code=location.hash.slice(1);
+  el('code').onkeydown=e=>{if(e.key==='Enter')el('joinNow').click()};
   if(code)join(code);
   el('leave').onclick=()=>{
     if(hosting && read('host').stage!=='lobby'){
       if(!confirm('End this match and clear the scores?'))return;
-      move('lobby');
-      return;
+      if(!solo){move('lobby');return}
     }
     location.replace(new URL('./',location.href));
   };

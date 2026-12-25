@@ -54,6 +54,9 @@ void main() {
       case 'judge':
         g.judge(value);
         break;
+      case 'advanceSolo':
+        g.advanceSolo();
+        break;
       case 'next':
         g.next();
         break;

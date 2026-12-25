@@ -49,6 +49,10 @@ function put(parent,tag,text,css=''){
 }
 function render(s){
   state=s;
+  if(window.showStage){
+    window.showStage(s);
+    if(window.isScorekeeper)return;
+  }
   el('player').textContent=s.name?s.name+' / '+s.teams[s.team]:'';
   el('warning').textContent=s.warning||'';
   el('score').replaceChildren();
@@ -82,7 +86,11 @@ function render(s){
   if(!s.name){
     if(s.stage!=='lobby'){put(box,'small','Watching • Join a team in the next lobby.');return;}
     const name=input('Nickname',18);
-    s.teams.forEach((t,team)=>action('Join '+t,()=>send({name:name.value.trim(),team})));
+    if(window.pickPlayer)window.pickPlayer(name);
+    s.teams.forEach((t,team)=>action('Join '+t,()=>{
+      if(!name.value.trim()){name.focus();return}
+      send({name:name.value.trim(),team,face:window.getPortrait?.()});
+    },team?'mint':'coral'));
     put(box,'small','For a shared display, leave this page open without joining.');
   }else if(s.stage==='poll'){
     if(!s.poll.length){put(box,'small','Votes saved for this game.');return;}

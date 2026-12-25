@@ -2,7 +2,7 @@ const prefix = 'poll-party-' + self.registration.scope;
 const current = prefix + '__VERSION__';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(current).then(cache =>
-    cache.addAll(['./','app.js','game.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png']
+    cache.addAll(['./','faces.webp','studio.webp','presenter.webp','app.js','game.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png']
       .map(path => new Request(path,{cache:'reload'})))));
 });
 self.addEventListener('message', event => {

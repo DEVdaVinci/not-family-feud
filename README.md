@@ -1,6 +1,16 @@
 # Poll Party
 
-## Install once on iPhone or Android
+## Play on a phone
+
+Choose **Play solo** for three rounds of typed guesses and hints. A correct guess flips its tile and earns points. Three misses reveal the remaining board. The high score stays on this device.
+
+Choose **Host a game** → **Connect phones** for a shared room. Send the room code or link, then watch players join their team podiums. The host can remove players before starting, judge a typed or spoken guess, and reveal the matching rank. Only the host receives the private answers for this round through the game protocol. Players see a shared board and their own turn controls.
+
+Choose **Join a game** to enter a code. Set a nickname and choose a character. Under **My profile**, choose a photo, adjust the crop, and save. The app saves a small JPEG portrait and your nickname on the device. Joining shares the selected portrait with the host and room members. The profile editor crops photos and existing illustrations. The eight built-in characters are original.
+
+**Settings** includes sound effects, large text, reduced motion and rules.
+
+## Phone installation
 
 After the owner merges the first release into main and the Pages job finishes, share [the permanent phone link](https://devdavinci.github.io/not-family-feud/). Anyone with the link can load the game. Only share the temporary room code with your players.
 
@@ -17,6 +27,14 @@ Only you merge into main. Keep codex as the ongoing development branch. Review t
 Phones check when opened online or brought back to the foreground. A new release downloads in the background. Tap **Update Poll Party** on the home screen between games, or close all copies and reopen the app. A failed download keeps the previous cached version available. Check the build identifier at the bottom. For a rollback, revert the release in GitHub through a reviewed PR. The Pages workflow updates the installed web app. The separate Android test APK and Windows executable have individual build steps.
 
 To reproduce a release, run Flutter pub get, npm ci --ignore-scripts, node site/build.cjs and node site/check.cjs. Install Chromium with npx playwright-core install chromium on Linux. The optional --room argument to the check starts a temporary public-signaling test between two local browser pages. Web source is in site/, with the native host’s rules in lib/game.dart and player interface in assets/remote.html shared across both builds.
+
+## Android installer and internet rooms
+
+The Android test APK installs a launcher activity. Online mode loads this repository's HTTPS Pages release in an Android WebView and follows web releases. The Android launcher itself requires a replacement APK signed with the same key for native changes. The test build uses the local test certificate. Use the link in Chrome or Safari for web installation and guest room links. The original Flutter host is available from Offline & local Wi-Fi host in the Android app. Local mode uses a different LAN address from an online room.
+
+Each online room has a single authoritative host. Open the private host view and keep it in the foreground. Players can use mobile data or different home networks. Each buzz, guess and vote goes to the host for validation. The host then sends each device the board, score and its own turn controls. The host leaving ends the room. Players can refresh the same tab to resume. Gameplay does not include voice calling or general chat.
+
+PeerJS Cloud supplies signaling and a STUN service helps determine a direct path. If direct communication is blocked, the host can expand Connection help and test temporary TURN credentials from a trusted provider. Players on restrictive networks may need a relay too. An allocation test confirms availability on that device. Only a complete room test confirms end-to-end delivery. No managed relay account is included. Keep long-lived keys off GitHub and out of the web bundle. Two browsers on a single test computer passed the normal room test and a separate forced-relay trial with a local TURN service. Physical cellular-to-home tests remain outstanding.
 
 ## Flutter host
 
