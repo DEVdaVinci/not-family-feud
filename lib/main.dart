@@ -81,7 +81,11 @@ class _HostState extends State<Host> {
   }
 
   void refresh() {
-    if (mounted) setState(() {});
+    if (mounted) {
+      setState(() {
+        if (g.active == Game.hostId) secret = false;
+      });
+    }
   }
 
   @override
@@ -98,6 +102,8 @@ class _HostState extends State<Host> {
     });
     try {
       await room.open();
+      g.seatHost('Host');
+      room.update();
     } catch (e) {
       failure =
           'Wi-Fi unavailable. Connect to a home network and retry, or play out loud.';
@@ -242,7 +248,8 @@ class _HostState extends State<Host> {
           for (final id in g.members(i))
             ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(g.players[id]!.name),
+                title: Text(
+                    id == Game.hostId ? 'Host · You' : g.players[id]!.name),
                 subtitle: Text(!g.players[id]!.online
                     ? 'Offline'
                     : g.players[id]!.ready
@@ -250,15 +257,36 @@ class _HostState extends State<Host> {
                         : 'Not ready'),
                 leading: Icon(Icons.circle,
                     size: 12, color: g.players[id]!.online ? mint : coral),
-                trailing: IconButton(
-                    tooltip: 'Remove',
-                    onPressed: () => room.remove(id),
-                    icon: const Icon(Icons.close)))
+                trailing: id == Game.hostId
+                    ? null
+                    : IconButton(
+                        tooltip: 'Remove',
+                        onPressed: () => room.remove(id),
+                        icon: const Icon(Icons.close)))
         ]
       ]);
 
   List<Widget> lobby() => [
-        if (room.urls.isNotEmpty) ...[localRoster(), gap],
+        if (room.urls.isNotEmpty) ...[
+          localRoster(),
+          gap,
+          if (g.hostPlayer != null)
+            card([
+              title('Your team • ${g.teams[g.hostPlayer!.team]}', 20),
+              gap,
+              if (g.practiceOpen)
+                button('Practice buzz',
+                    () => act(() => g.hostAnswer('practice')), coral),
+              button(g.hostPlayer!.ready ? 'Cancel ready' : 'Ready up',
+                  () => act(() => g.hostAnswer(!g.hostPlayer!.ready)), mint),
+              if (!g.hostPlayer!.ready) ...[
+                gap,
+                button('Switch to ${g.teams[1 - g.hostPlayer!.team]}',
+                    () => act(() => g.hostAnswer('switch'))),
+              ]
+            ]),
+          gap,
+        ],
         if (defaultTargetPlatform == TargetPlatform.windows &&
             room.urls.isEmpty) ...[
           button('Host online in browser', () async {
@@ -396,11 +424,55 @@ class _HostState extends State<Host> {
             'Local room • Connect to this laptop’s Wi-Fi and open the full address in Chrome or Safari. If it times out, check the selected network and the laptop firewall. Use Host online for mobile data.'),
       ]);
 
+  Future<void> hostEntry({bool ballot = false}) async {
+    final rev = g.revision;
+    final prompts = ballot ? List<String>.of(g.survey) : const <String>[];
+    final count = ballot ? prompts.length : 1;
+    final values = List.filled(count, '');
+    final accepted = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+            title: Text(ballot ? 'Your family poll' : 'Your guess'),
+            content: SingleChildScrollView(
+                child: Form(
+                    child: Builder(
+                        builder: (context) =>
+                            Column(mainAxisSize: MainAxisSize.min, children: [
+                              for (var i = 0; i < count; i++)
+                                TextFormField(
+                                  autofocus: i == 0,
+                                  maxLength: ballot ? 32 : 60,
+                                  decoration: InputDecoration(
+                                      labelText:
+                                          ballot ? prompts[i] : 'Your guess'),
+                                  onChanged: (v) => values[i] = v.trim(),
+                                  validator: (v) =>
+                                      v == null || v.trim().isEmpty
+                                          ? 'Enter an answer'
+                                          : null,
+                                ),
+                              TextButton(
+                                  onPressed: () {
+                                    if (Form.of(context).validate()) {
+                                      Navigator.of(context).pop(true);
+                                    }
+                                  },
+                                  child: Text(ballot
+                                      ? 'Lock in votes'
+                                      : 'Submit answer'))
+                            ]))))));
+    if (mounted && accepted == true && g.revision == rev) {
+      act(() => g.hostAnswer(ballot ? values : values.first));
+    }
+  }
+
   List<Widget> poll() {
     final results = g.tally();
     final votes = g.players.values.where((p) => p.ballot != null).length;
     return [
       tag('Family poll'),
+      if (g.hostPlayer != null && g.hostPlayer!.ballot == null)
+        button('Your votes', () => hostEntry(ballot: true), mint),
       gap,
       title('$votes of ${g.players.length} ballots in'),
       gap,
@@ -422,14 +494,15 @@ class _HostState extends State<Host> {
   Widget slot(int i) {
     final a = g.board.answers[i];
     final hit = g.shown.contains(i);
-    final show = hit || secret || g.stage == Stage.reveal;
+    final show =
+        hit || (secret && g.active != Game.hostId) || g.stage == Stage.reveal;
     return Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Material(
             color: hit ? const Color(0xff5649ac) : panel,
             borderRadius: BorderRadius.circular(16),
             child: ListTile(
-                onTap: secret && g.playing && !hit
+                onTap: secret && g.active != Game.hostId && g.playing && !hit
                     ? () => act(() => g.judge(i))
                     : null,
                 leading: Text('${i + 1}', style: const TextStyle(color: muted)),
@@ -468,7 +541,9 @@ class _HostState extends State<Host> {
           Text(
               '${g.teams[player.team]}   •   ${player.online ? "Connected" : "Offline • use a spoken guess"}'),
         gap,
-        if (phase == Stage.buzz && g.players.values.any((p) => p.online))
+        if (g.canBuzz(Game.hostId))
+          button('Buzz in', () => act(() => g.hostAnswer('buzz')), coral)
+        else if (phase == Stage.buzz && g.players.values.any((p) => p.online))
           const Text('Everyone can buzz in on their phone.'),
         if (phase == Stage.buzz && !g.players.values.any((p) => p.online)) ...[
           const Text(
@@ -477,10 +552,23 @@ class _HostState extends State<Host> {
           pair(button(g.teams[0], () => act(() => g.buzz(0)), coral),
               button(g.teams[1], () => act(() => g.buzz(1)), mint))
         ],
-        if (phase == Stage.choice)
+        if (phase == Stage.choice && g.active == Game.hostId)
+          pair(button('Play', () => act(() => g.hostAnswer('play'))),
+              button('Pass', () => act(() => g.hostAnswer('pass')), mint))
+        else if (phase == Stage.choice &&
+            (g.hostPlayer == null || player?.online != true))
           pair(button('Play', () => act(() => g.choose(false))),
               button('Pass', () => act(() => g.choose(true)), mint)),
-        if (g.playing) ...[
+        if (g.playing && g.active == Game.hostId) ...[
+          if (g.guess != null) ...[
+            Text('“${g.guess}” • No new match'),
+            button('Miss / repeat', () => act(() => g.judge(null)), coral)
+          ] else
+            button('Type your guess', () => hostEntry(), mint)
+        ] else if (g.playing &&
+            (g.hostPlayer == null ||
+                g.guess != null ||
+                player?.online != true)) ...[
           Text(
               g.guess == null
                   ? 'Listen for a guess or wait for a phone.'

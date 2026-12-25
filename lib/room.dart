@@ -113,7 +113,9 @@ class Room extends ChangeNotifier {
     final id = _clients[socket]!;
     if (id.isEmpty) {
       final token = message['token'];
-      final resume = token is String && game.players.containsKey(token);
+      final resume = token is String &&
+          token != Game.hostId &&
+          game.players.containsKey(token);
       final key = resume ? token : _secret();
       final name = message['name'];
       final team = message['team'];
@@ -169,7 +171,7 @@ class Room extends ChangeNotifier {
   }
 
   void remove(String id) {
-    if (game.stage != Stage.lobby) return;
+    if (game.stage != Stage.lobby || id == Game.hostId) return;
     game.removePlayer(id);
     for (final socket
         in _clients.keys.where((s) => _clients[s] == id).toList()) {

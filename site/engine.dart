@@ -15,6 +15,10 @@ void main() {
     switch (m['op']) {
       case 'view':
         return jsonEncode(g.view(id));
+      case 'seatHost':
+        return g.seatHost(value);
+      case 'hostInput':
+        return g.hostAnswer(value);
       case 'join':
         return g.join(id, m['name'], m['team']);
       case 'offline':
@@ -64,7 +68,7 @@ void main() {
         break;
       case 'host':
         return jsonEncode({
-          ...g.view(''),
+          ...g.view(Game.hostId),
           'guess':g.guess,
           'players':[for(final e in g.players.entries)
             [e.key,e.value.name,e.value.team,e.value.online,e.value.ballot != null]],

@@ -73,9 +73,9 @@ async function test(){
     await page.reload();
     await page.click('#hostNow');
     await page.getByText('Start game',{exact:true}).click();
-    await page.locator('#controls button').first().click();
+    await page.locator('#host button').first().click();
     await page.getByText('Judge guess',{exact:true}).click();
-    await page.locator('#controls button.mint').first().click();
+    await page.locator('#host button.mint').first().click();
     assert.equal(await page.locator('.tile.known').count(),1);
     assert.equal(await page.locator('#boardQuestion').innerText()!=='',true);
     await ctx.setOffline(false);
@@ -99,6 +99,10 @@ async function test(){
       assert.equal(invite,url+'#'+room);
       const mobile={isMobile:true,hasTouch:true,viewport:{width:390,height:844},
         userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'};
+      const hostSeat=page.locator('#lobbyRoster .lobbyPlayer').filter({hasText:'You · Host'});
+      await hostSeat.waitFor();
+      assert.equal(await hostSeat.locator('button').count(),0);
+      await page.locator('#lobbyRoster').getByText('0 / 1 ready',{exact:true}).waitFor();
       const player=await browser.newPage(mobile);
       const missing=await browser.newPage(mobile);
       await missing.goto(url+'#'+(room[0]==='A'?'B':'A')+room.slice(1));
@@ -122,14 +126,19 @@ async function test(){
       await display.close();
       await player.locator('#lobbyRoster .guestList span').nth(1).waitFor({state:'detached'});
       await player.locator('.chooser .pic').last().click();
-      await player.locator('#controls button').filter({hasText:'Join '}).first().click();
+      await player.getByText('Pick for me',{exact:true}).click();
       const row=page.locator('.lobbyPlayer').filter({hasText:'Sky'});
       await row.getByText('Not ready',{exact:true}).waitFor();
       const start=page.getByText('Start game',{exact:true});
       const ready=player.getByText('Ready up',{exact:true});
+      await page.getByText('Ready up',{exact:true}).click();
+      await page.locator('#lobbyRoster .totals').getByText('1 / 2 ready',{exact:true}).waitFor();
       await ready.click();
       await player.getByText('Cancel ready',{exact:true}).waitFor();
       await row.getByText('Ready',{exact:true}).waitFor();
+      await player.locator('#lobbyRoster .totals').getByText('2 / 2 ready',{exact:true}).waitFor();
+      assert.ok(await start.isEnabled());
+      await page.getByText('Cancel ready',{exact:true}).click();
       assert.ok(await start.isDisabled());
       await player.goto('about:blank');
       await row.getByText('Offline',{exact:true}).waitFor();
@@ -139,8 +148,8 @@ async function test(){
       await player.click('#joinNow');
       await ready.waitFor();
       await row.getByText('Not ready',{exact:true}).waitFor();
-      await player.locator('.lobbyPlayer .avatar').first().waitFor();
-      assert.equal(await player.locator('.lobbyPlayer .avatar').first().evaluate(e=>e.style.backgroundPosition),'100% 100%');
+      await row.locator('.avatar').first().waitFor();
+      assert.equal(await player.locator('.lobbyPlayer').filter({hasText:'Sky'}).locator('.avatar').evaluate(e=>e.style.backgroundPosition),'100% 100%');
       await page.getByText('Name teams',{exact:true}).click();
       await page.locator('dialog input').first().fill('Owls');
       await page.locator('dialog input').last().fill('Foxes');
@@ -152,13 +161,20 @@ async function test(){
       await rival.locator('#lobbyRoster').getByText(/Guest [0-9]+ · You/).waitFor();
       await rival.locator('#lobbyRoster').locator('.lobbyPlayer').filter({hasText:'Sky'}).waitFor();
       await rival.locator('#controls input').fill('Lee');
+      if(await page.locator('.blueTeam .lobbyPlayer').filter({hasText:'You · Host'}).count()){
+        await page.getByText('Switch to Owls',{exact:true}).click();
+      }else{
+        await player.getByText('Switch to Owls',{exact:true}).click();
+      }
+      await page.locator('.redTeam .lobbyPlayer').nth(1).waitFor();
+      await rival.locator('.redTeam .lobbyPlayer').nth(1).waitFor();
       await rival.getByText('Pick for me',{exact:true}).click();
       await roster.locator('.blueTeam').getByText('Lee',{exact:true}).waitFor();
       await rival.getByText('Switch to Owls',{exact:true}).click();
       await roster.locator('.redTeam').getByText('Lee',{exact:true}).waitFor();
       await page.getByText('Shuffle teams',{exact:true}).click();
-      await page.locator('.redTeam .lobbyPlayer:only-of-type').waitFor();
-      await roster.locator('.blueTeam .lobbyPlayer:only-of-type').waitFor();
+      await page.locator('.blueTeam .lobbyPlayer').first().waitFor();
+      await roster.locator('.blueTeam .lobbyPlayer').first().waitFor();
       await rival.locator('#lobbyRoster .guestList').waitFor({state:'hidden'});
       assert.equal(await rival.getByText('Shuffle teams',{exact:true}).count(),0);
       await rival.getByText('Ready up',{exact:true}).waitFor();
@@ -168,30 +184,39 @@ async function test(){
       await roster.locator('.lobbyPlayer').filter({hasText:'Lee'}).getByText('Ready',{exact:true}).waitFor();
       assert.ok(await start.isDisabled());
       await ready.click();
-      await page.locator('#lobbyRoster .totals').getByText('2 / 2 ready',{exact:true}).waitFor();
-      await page.getByText('Practice buzz',{exact:true}).click();
+      await page.getByText('Ready up',{exact:true}).click();
+      await page.locator('#lobbyRoster .totals').getByText('3 / 3 ready',{exact:true}).waitFor();
+      await page.locator('#host').getByText('Practice buzz',{exact:true}).click();
       await rival.getByText('Practice buzz',{exact:true}).click();
       await player.getByText('Lee won the practice buzz!',{exact:true}).waitFor();
       await page.getByText('Practice again',{exact:true}).click();
-      await player.getByText('Practice buzz',{exact:true}).click();
-      await page.getByText('Sky won the practice buzz!',{exact:true}).waitFor();
+      await page.locator('#controls').getByText('Practice buzz',{exact:true}).click();
+      const hostLabel=await page.evaluate(()=>JSON.parse(window.command(JSON.stringify({op:'host'}))).name);
+      await rival.getByText(hostLabel+' won the practice buzz!',{exact:true}).waitFor();
       assert.ok(await start.isEnabled());
       await player.getByText('Cancel ready',{exact:true}).click();
       await row.getByText('Not ready',{exact:true}).waitFor();
-      await rival.locator('#lobbyRoster').getByText('1 / 2 ready',{exact:true}).waitFor();
+      await rival.locator('#lobbyRoster').getByText('2 / 3 ready',{exact:true}).waitFor();
       assert.ok(await start.isDisabled());
       await ready.click();
       await page.getByText('Start game',{exact:true}).click();
       await rival.locator('.buzz').waitFor();
       assert.ok(await rival.locator('.buzz').evaluate(b=>b.getBoundingClientRect().bottom<=innerHeight));
-      await player.locator('.buzz').click();
+      await page.locator('.buzz').click();
       await rival.locator('.buzz').waitFor({state:'hidden'});
       const top=await page.evaluate(()=>JSON.parse(window.command(JSON.stringify({op:'host'}))).answers[0][0].split('/')[0]);
-      await player.locator('#controls input').fill(top);
-      await player.locator('#controls button').first().click();
+      await page.locator('#controls input').fill(top);
+      assert.equal(await page.getByText('Judge guess',{exact:true}).count(),0);
+      await page.getByText('Submit answer',{exact:true}).click();
       await player.waitForSelector('.tile.known');
       assert.equal(await player.locator('.tile.known').count(),1);
-      console.log('Host and two players passed the lobby and buzzer test');
+      await page.getByText('Play',{exact:true}).click();
+      await page.locator('#studio .turn').filter({hasText:hostLabel}).waitFor();
+      await page.locator('#controls input').fill('no new matching guess for this board');
+      await page.getByText('Submit answer',{exact:true}).click();
+      await page.getByText('Miss / repeat',{exact:true}).click();
+      await page.getByText('Judge guess',{exact:true}).waitFor({state:'hidden'});
+      console.log('Host played from a single seat with two guests, from readiness through scoring');
     }
   }finally{await browser.close()}
 }

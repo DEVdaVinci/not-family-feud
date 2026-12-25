@@ -126,9 +126,10 @@ function drawRoster(s){
         window.lobbyFace(row,pic);
       }
       const label=put(row,'b',name);
-      if(s.name===name)put(label,'small','You','selfLabel');
+      const owner=s.hostName===name;
+      if(owner||s.name===name)put(label,'small',owner?(host?'You · Host':'Host'):'You','selfLabel');
       put(row,'span',!online?'Offline':ready?'Ready':'Not ready',!online?'away':ready?'checked':'pending');
-      if(host){
+      if(host&&!owner){
         const kick=put(row,'button','×','alt');
         kick.onclick=()=>window.removeSeat(s,i);
         kick.setAttribute('aria-label','Remove '+name);
@@ -155,7 +156,7 @@ function render(s){
   drawRoster(s);
   if(window.showStage){
     window.showStage(s);
-    if(window.isScorekeeper)return;
+    if(window.isScorekeeper&&!s.name)return;
   }
   el('player').textContent=s.name?s.name+' / '+s.teams[s.team]:'';
   el('warning').textContent=s.warning||'';
@@ -192,7 +193,7 @@ function render(s){
     field.autocomplete='off';
     return field;
   }
-  const answer=value=>send({value,rev:s.rev,...(value===true?{face:window.getPortrait?.()}:{})});
+  const answer=value=>window.isScorekeeper?window.hostAnswer(value):send({value,rev:s.rev,...(value===true?{face:window.getPortrait?.()}:{})});
   if(!s.name){
     if(s.stage!=='lobby'){put(box,'small','Watching • Join a team in the next lobby.');return;}
     const name=input('Nickname',18);
@@ -211,10 +212,10 @@ function render(s){
     action(s.isReady?'Cancel ready':'Ready up',()=>answer(!s.isReady),s.isReady?'alt':'mint');
     if(!s.isReady){
       action('Switch to '+s.teams[1-s.team],()=>answer('switch'),'alt');
-      if(window.pickPlayer)window.pickPlayer(null);
+      if(window.pickPlayer&&!window.isScorekeeper)window.pickPlayer(null);
     }
-    const help=window.pickPlayer?'Choose your portrait, then tap Ready up.':'Tap Ready up when you are ready to play.';
-    put(box,'small',s.isReady?'Ready! Waiting for the host.':help);
+    const help=window.isScorekeeper?'Join the buzzer race and answer here on your own turn.':window.pickPlayer?'Choose your portrait, then tap Ready up.':'Tap Ready up when you are ready to play.';
+    put(box,'small',s.isReady?(window.isScorekeeper?'You’re ready. Start when everyone is here.':'Ready! Waiting for the host.'):help);
   }else if(s.stage==='poll'){
     if(!s.poll.length){put(box,'small','Votes saved for this game.');return;}
     const fields=s.poll.map(q=>input(q,32));
@@ -234,8 +235,8 @@ function render(s){
     const field=input('Your guess',60);
     const submit=()=>{if(field.value.trim())answer(field.value)};
     field.onkeydown=e=>{if(e.key==='Enter')submit()};
-    action('Send to host',submit);
-  }else if(s.mine&&s.sent)put(box,'small','Waiting for the host to judge.');
+    action(window.isScorekeeper?'Submit answer':'Send to host',submit);
+  }else if(s.mine&&s.sent&&!window.isScorekeeper)put(box,'small','Waiting for the host to judge.');
 
 }
 function connect(){

@@ -74,6 +74,50 @@ void main() {
     expect(game.shuffleTeams(), isFalse);
   });
 
+  test(
+      'one permanent host seat plays, switches teams, votes and survives rematches',
+      () {
+    game.players.clear();
+    expect(game.seatHost('Jo'), isTrue);
+    expect(game.seatHost('Other'), isTrue);
+    expect(game.players, hasLength(1));
+    final seat = game.hostPlayer!;
+    expect(game.hostAnswer('switch'), isTrue);
+    expect(game.join('other', 'Sam', -1), isTrue);
+    expect(game.players['other']!.team, 1 - seat.team);
+    game.removePlayer(Game.hostId);
+    expect(game.view('other')['hostName'], 'Jo');
+    expect(game.view('other')['cast'], hasLength(2));
+    expect(game.view('other')['mine'], isFalse);
+    readyAll();
+    expect(game.allReady, isTrue);
+    game.practice(true);
+    expect(game.hostAnswer('practice'), isTrue);
+    expect(game.practiceWinner, 'Jo');
+    game.poll(1);
+    expect(game.hostAnswer(['apple']), isTrue);
+    expect(
+        game.submit('other', {
+          'value': ['pear'],
+          'rev': game.revision
+        }),
+        isTrue);
+    expect(game.tally().single.answers, hasLength(2));
+    game.start([board]);
+    expect(game.hostAnswer('buzz'), isTrue);
+    expect(game.hostAnswer('apple'), isTrue);
+    expect(game.stage, Stage.choice);
+    expect(game.hostAnswer('play'), isTrue);
+    expect(game.active, Game.hostId);
+    expect(game.hostAnswer('berry'), isTrue);
+    expect(game.hostAnswer('pear'), isTrue);
+    expect(game.scores[seat.team], greaterThan(0));
+    game.lobby();
+    expect(game.hostPlayer, same(seat));
+    expect(seat.ready, isFalse);
+    expect(game.players.length, 2);
+  });
+
   test('practice is a separate race with no effect on readiness or scores', () {
     readyAll();
     game.practice(true);

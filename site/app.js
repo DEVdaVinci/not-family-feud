@@ -86,6 +86,13 @@ function move(op,value){
   update();
   window.scrollTo(0,0);
 }
+window.hostAnswer=value=>{
+  const stage=state.stage;
+  if(!call('hostInput',value))return;
+  secret=false;
+  update();
+  if(stage!=='lobby')window.scrollTo(0,0);
+};
 function draw(){
   const s=roomCode?withGuests(read('host')):read('host');
   window.isScorekeeper=true;
@@ -117,7 +124,7 @@ function withGuests(s,self){
 window.hostPortrait=(s,i)=>portraits.get(s.players[i][0])??i%8;
 window.removeSeat=(s,i)=>{
   const [id,name]=s.players[i];
-  if(!confirm('Remove '+name+'?'))return;
+  if(s.hostName===name||!confirm('Remove '+name+'?'))return;
   for(const [conn,key] of connections)if(key===id)conn.close();
   portraits.delete(id);
   move('remove',id);
@@ -172,7 +179,8 @@ function accept(conn){
     let id=connections.get(conn);
     const warn=warning=>conn.send(JSON.stringify({...withGuests(read('view',id),conn),warning}));
     if(!id){
-      const resume=typeof m.token==='string' && !!read('view',m.token).name;
+      // Only token IDs issued to remote devices may resume over PeerJS.
+      const resume=typeof m.token==='string' && /^[a-f0-9]{32}$/.test(m.token) && !!read('view',m.token).name;
       id=resume?m.token:Array.from(crypto.getRandomValues(new Uint8Array(16)),
         n=>n.toString(16).padStart(2,'0')).join('');
       if(!resume && (typeof m.name!=='string'||![-1,0,1].includes(m.team)||
@@ -263,6 +271,12 @@ function invite(){
   panel.replaceChildren();
   put(panel,'p','Connecting to the room service…');
   roomCode=makeCode();
+  if(!call('seatHost',profileName)){
+    roomCode='';
+    put(panel,'p','Could not add the host. Return to the menu and check your nickname.');
+    return;
+  }
+  portraits.set(read('host').players[0][0],portrait);
   draw();
   peer=new Peer(prefix+roomCode,connectionOptions(server));
   peer.on('connection',accept);

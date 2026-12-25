@@ -79,6 +79,19 @@ class Player {
 }
 
 class Game {
+  // This seat belongs to the process running the room. Remote controllers
+  // authenticate with separate, randomly generated resume tokens.
+  static const hostId = '@host';
+  Player? get hostPlayer => players[hostId];
+
+  bool seatHost(String nickname) {
+    if (hostPlayer != null) return stage == Stage.lobby;
+    return join(hostId, nickname.trim().isEmpty ? 'Host' : nickname.trim(), -1);
+  }
+
+  bool hostAnswer(Object value) =>
+      submit(hostId, {'rev': revision, 'value': value});
+
   Game(this.deck, this.prompts);
   final List<Board> deck;
   final List<String> prompts;
@@ -154,6 +167,7 @@ class Game {
       players.values.every((p) => p.online && p.ready);
 
   void removePlayer(String id) {
+    if (id == hostId) return;
     if (stage != Stage.lobby) return;
     if (practiceWinner == players[id]?.name) practiceWinner = null;
     players.remove(id);
@@ -466,6 +480,7 @@ class Game {
       'teams': teams,
       'scores': scores,
       'name': p?.name,
+      'hostName': hostPlayer?.name,
       'team': p?.team,
       'buzz': canBuzz(id),
       'isReady': p?.ready ?? false,
