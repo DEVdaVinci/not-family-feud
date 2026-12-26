@@ -59,7 +59,7 @@ void main() {
         g.choose(value);
         break;
       case 'judge':
-        g.judge(value);
+        g.judge(value, rev: m['rev']);
         break;
       case 'advanceSolo':
         g.advanceSolo();
@@ -74,6 +74,7 @@ void main() {
         return jsonEncode({
           ...g.view(Game.hostId),
           'guess':g.guess,
+          'suggested':g.suggestedTile,
           'players':[for(final e in g.players.entries)
             [e.key,e.value.name,e.value.team,e.value.online,e.value.ballot != null]],
           if(g.stage == Stage.poll) 'ready':g.tally().length,

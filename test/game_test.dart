@@ -149,6 +149,50 @@ void main() {
     expect(game.players, hasLength(2));
   });
 
+  test('host rejects Work for zero points and one strike on every screen',
+      () async {
+    final deck =
+        jsonDecode(await rootBundle.loadString('assets/deck.json')) as List;
+    final question = Board.fromJson(
+        deck.firstWhere((b) => b['question'].contains('noisy burp')));
+    final work = question.match('work');
+    expect(question.answers[work].points, 40);
+    readyAll();
+    game.start([question]);
+    go();
+    bool send(String text) =>
+        game.submit('a', {'value': text, 'rev': game.revision});
+    expect(send('buzz'), isTrue);
+    expect(send('Church'), isTrue);
+    expect(game.suggestedTile, 0);
+    expect(game.bank, 0);
+    game.judge(0);
+    game.choose(false);
+    final before = game.bank;
+    expect(send('work'), isTrue);
+    expect(game.suggestedTile, work);
+    expect(game.bank, before);
+    expect(game.view('b')['slots'][work], isNull);
+    final rev = game.revision;
+    game.judge(null, rev: rev);
+    game.judge(work, rev: rev);
+    game.judge(null, rev: rev);
+    for (final id in [Game.hostId, 'a', 'b', '']) {
+      final state = game.view(id);
+      expect(state['result'], -1);
+      expect(state['strikes'], 1);
+      expect(state['scores'], [0, 0]);
+      expect(state['bank'], before);
+      expect(state['slots'][work], isNull);
+    }
+    game.judge(null);
+    game.judge(null);
+    expect(game.stage, Stage.steal);
+    game.judge(null);
+    expect(game.scores, [before, 0]);
+    expect(game.view('a')['slots'][work][2], isFalse);
+  });
+
   test('practice is a separate race with no effect on readiness or scores', () {
     readyAll();
     game.practice(true);
@@ -189,16 +233,18 @@ void main() {
   test('early taps are discarded and queued guesses resolve privately in order',
       () {
     game.join('c', 'Cam', 0);
+    game.players.remove('a');
+    game.join(Game.hostId, 'Alice', 0);
     readyAll();
     game.start([board]);
     final early = {'rev': game.revision, 'value': 'buzz'};
-    expect(game.view('a'), isNot(contains('question')));
+    expect(game.view(Game.hostId), isNot(contains('question')));
     expect(game.submit('b', early), isFalse);
     go();
     expect(game.submit('b', early), isFalse);
     expect(game.strikes, 0);
     final tap = {'rev': game.revision, 'value': 'buzz'};
-    for (final id in ['a', 'b', 'c']) {
+    for (final id in [Game.hostId, 'b', 'c']) {
       expect(game.submit(id, tap), isTrue);
     }
     expect(game.submit('b', tap), isFalse);
@@ -208,10 +254,10 @@ void main() {
     expect(send('c', 'pear'), isTrue);
     expect(send('b', 'apple'), isTrue);
     expect(send('b', 'berry'), isFalse);
-    expect(jsonEncode(game.view('a')), isNot(contains('pear')));
+    expect(jsonEncode(game.view(Game.hostId)), isNot(contains('pear')));
     expect(game.view('c')['place'], 3);
     expect(game.shown, isEmpty);
-    expect(send('a', 'appel'), isTrue);
+    expect(send(Game.hostId, 'appel'), isTrue);
     expect(game.shown, {0});
     expect(game.active, 'b');
     expect(game.view('b')['retry'], isTrue);
@@ -272,23 +318,26 @@ void main() {
   test(
       'private phones, first buzz gets priority and stale input cannot change turns',
       () {
+    game.players.remove('a');
+    game.join(Game.hostId, 'Alice', 0);
     readyAll();
     game.start([board]);
     go();
     final race = {'value': 'buzz', 'rev': game.revision};
-    expect(game.submit('a', race), isTrue);
-    expect(game.submit('a', race), isFalse);
+    expect(game.submit(Game.hostId, race), isTrue);
+    expect(game.submit(Game.hostId, race), isFalse);
     expect(
         game.submit('b', {'value': 'orange', 'rev': game.revision}), isFalse);
     expect(jsonEncode(game.view('b')), isNot(contains('apple')));
     final input = {'value': 'appel', 'rev': game.revision};
-    expect(game.submit('a', input), isTrue);
-    expect(game.submit('a', input), isFalse);
+    expect(game.submit(Game.hostId, input), isTrue);
+    expect(game.submit(Game.hostId, input), isFalse);
     expect(game.shown, {0});
     expect(game.stage, Stage.choice);
     expect(jsonEncode(game.view('b')), contains('apple'));
     expect(jsonEncode(game.view('b')), isNot(contains('pear')));
-    expect(game.submit('a', {'value': 'pass', 'rev': game.revision}), isTrue);
+    expect(game.submit(Game.hostId, {'value': 'pass', 'rev': game.revision}),
+        isTrue);
     expect(game.active, 'b');
     game.judge(0);
     expect(game.strikes, 0);

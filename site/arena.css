@@ -122,6 +122,7 @@ h2{line-height:1.15;margin:9px 0 16px}
 .board p{margin-bottom:0;font-weight:bold}
 .meter{display:flex;align-items:center;justify-content:space-between;margin:10px auto;gap:4px;font-size:.88rem}
 .meter strong{color:var(--gold);font-size:1.12rem}
+.lastMiss{margin:8px auto;text-align:center;font-weight:800;color:#ffb8ba}
 .marks{display:flex;gap:4px}
 .marks b{border:1px solid #8797cf;background:#070c35;color:#8091c8;border-radius:6px;width:25px;font:bold 24px/24px system-ui}
 .marks b.on{background:#d0223e;color:white;border-color:#ff878f}

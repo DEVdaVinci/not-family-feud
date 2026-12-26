@@ -387,11 +387,24 @@ class Game {
   void _resolveFront() {
     final value = _pending.remove(active);
     if (value == null) return;
+    _gradeTyped(value);
+  }
+
+  // A dedicated judge has the final say, even for an exact or fuzzy match.
+  // Keep the suggested tile private until the host explicitly accepts it.
+  int? get suggestedTile {
+    if (hostPlayer != null || guess == null) return null;
+    final index = board.match(guess!);
+    return index >= 0 && !shown.contains(index) ? index : null;
+  }
+
+  void _gradeTyped(String value) {
     final index = board.match(value);
-    if (shown.contains(index) || _used.contains(value.toLowerCase())) {
+    if (_line.isNotEmpty &&
+        (shown.contains(index) || _used.contains(value.toLowerCase()))) {
       retry = true;
       revision++;
-    } else if (index >= 0) {
+    } else if (hostPlayer != null && index >= 0 && !shown.contains(index)) {
       judge(index);
     } else {
       guess = value;
@@ -436,8 +449,9 @@ class Game {
   }
 
   // The host can also judge an out-loud answer for a disconnected player.
-  void judge(int? index) {
-    if (!playing ||
+  void judge(int? index, {int? rev}) {
+    if ((rev != null && revision != rev) ||
+        !playing ||
         (index != null &&
             (index < 0 ||
                 index >= board.answers.length ||
@@ -592,13 +606,7 @@ class Game {
         guess == null &&
         value.trim().isNotEmpty &&
         value.length <= 60) {
-      final index = board.match(value);
-      if (index >= 0 && !shown.contains(index)) {
-        judge(index);
-        return true;
-      }
-      guess = value.trim();
-      revision++;
+      _gradeTyped(value.trim());
       return true;
     }
     return false;

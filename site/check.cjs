@@ -79,6 +79,17 @@ async function test(){
     await page.getByText('Judge guess',{exact:true}).click();
     await page.locator('#host button.mint').first().click();
     assert.equal(await page.locator('.tile.known').count(),1);
+    const bank=await page.locator('.meter strong').innerText();
+    // A tie for the highest rank can settle the opening immediately.
+    if(await page.getByText('Judge guess',{exact:true}).count()){
+      await page.getByText('× Miss · 0 pts',{exact:true}).click();
+    }
+    await page.getByText('Play',{exact:true}).click();
+    await page.getByText('× Miss · 0 pts',{exact:true}).click();
+    await page.locator('.lastMiss').waitFor();
+    assert.equal(await page.locator('.meter strong').innerText(),bank);
+    assert.equal(await page.locator('.marks .on').count(),1);
+    assert.equal(await page.locator('.tile.known').count(),1);
     assert.equal(await page.locator('#boardQuestion').innerText()!=='',true);
     await ctx.setOffline(false);
     upgrade=true;
@@ -240,7 +251,7 @@ async function test(){
       await page.locator('#studio .turn').filter({hasText:hostLabel}).waitFor();
       await page.locator('#controls input').fill('no new matching guess for this board');
       await page.getByText('Submit answer',{exact:true}).click();
-      await page.getByText('Miss / repeat',{exact:true}).click();
+      await page.getByText('× Miss · 0 pts',{exact:true}).click();
       await page.getByText('Judge guess',{exact:true}).waitFor({state:'hidden'});
       console.log('Host played from a single seat with two guests, from readiness through scoring');
     }

@@ -270,7 +270,7 @@ window.showStage=s=>{
     put(screen,'h2',s.question).id='boardQuestion';
     const points=put(screen,'div','','meter');
     put(points,'span','×'+s.bonus+' points');
-    put(points,'strong',(solo?found.reduce((sum,i)=>sum+s.answers[i][1]*s.bonus,0):s.bank)+' pts');
+    put(points,'strong',(solo?'':'Bank · ')+(solo?found.reduce((sum,i)=>sum+s.answers[i][1]*s.bonus,0):s.bank)+' pts');
     const strikes=put(points,'span','','marks');
     for(let i=0;i<3;i++)put(strikes,'b','×',i<(solo?misses:s.strikes)?'on':'');
     const list=put(screen,'div','','tiles');
@@ -291,6 +291,7 @@ window.showStage=s=>{
     if(!solo && s.judged!==lastEvent && s.result!=null && !changed)notify(s.result>=0);
   }
   lastEvent=s.judged;
+  if(!solo && s.result===-1 && !lobby && !finish)put(studio,'p','× Miss · 0 points','lastMiss');
   if(!lobby&&!finish)put(studio,'p',solo?soloNote||'Guess a top answer. Three misses end the round.':s.status,'turn');
 
   if(s.credit&&!hosting)put(studio,'small',s.credit);
@@ -348,7 +349,7 @@ function drawHost(s){
   el('room').hidden=s.stage!=='lobby'||solo;
   el('relaySettings').hidden=s.stage!=='lobby'||!!roomCode||solo;
   if(solo){playSolo(s,el('controls'));return}
-  const action=(title,op,value,css)=>button(box,title,()=>move(op,value),css);
+  const action=(title,op,value,css)=>button(box,title,()=>move(op,value,s.rev),css);
   if(s.stage==='lobby'){
     button(box,'Name teams',()=>{
       const panel=popup('Team names');
@@ -417,18 +418,21 @@ function drawHost(s){
   }else{
     if(s.name&&!s.guess&&s.cast.some(p=>p[0]===s.turn&&p[2]))return;
     put(box,'p',s.guess||'Wait for a phone or listen for a spoken guess.');
-    if(s.guess){
+    if(s.suggested!=null){
+      const [label,points]=s.answers[s.suggested];
+      action('Accept '+label+' · '+points+' pts','judge',s.suggested,'mint');
+    }else if(s.guess){
       const idx=call('match',s.guess);
       put(box,'small',idx>=0?'Already revealed. Check for a repeat.':'Check the wording before marking a miss.');
     }
     if(s.mine){
       put(box,'small','Your answer is locked. Take a miss to continue.');
-      action('Miss / repeat','judge',null,'coral');
+      action('× Miss · 0 pts','judge',null,'coral');
       return;
     }
-    if(!secret)put(box,'small','Keep your screen private while judging.');
+    if(!secret&&s.suggested==null)put(box,'small','Keep your screen private while judging.');
     button(box,secret?'Hide answers':'Judge guess',()=>{secret=!secret;draw()});
-    action(s.stage==='steal'?'Steal missed':'Miss / repeat','judge',null,'coral');
+    action(s.stage==='steal'?'Steal missed':'× Miss · 0 pts','judge',null,'coral');
     if(secret)s.answers.forEach(([label,points],i)=>{
       if(!s.slots[i]?.[2])action((i+1)+'   '+label+' · '+points+' pts','judge',i,'mint');
     });

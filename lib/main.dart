@@ -497,6 +497,7 @@ class _HostState extends State<Host> {
   }
 
   Widget slot(int i) {
+    final rev = g.revision;
     final a = g.board.answers[i];
     final hit = g.shown.contains(i);
     final show =
@@ -508,7 +509,7 @@ class _HostState extends State<Host> {
             borderRadius: BorderRadius.circular(16),
             child: ListTile(
                 onTap: secret && g.active != Game.hostId && g.playing && !hit
-                    ? () => act(() => g.judge(i))
+                    ? () => act(() => g.judge(i, rev: rev))
                     : null,
                 leading: Text('${i + 1}', style: const TextStyle(color: muted)),
                 title: Text(show ? a.label : '•  •  •  •',
@@ -524,6 +525,8 @@ class _HostState extends State<Host> {
 
   List<Widget> play() {
     final phase = g.stage;
+    final rev = g.revision;
+    final suggested = g.suggestedTile;
     if (phase == Stage.countdown) {
       return [
         card([
@@ -552,6 +555,8 @@ class _HostState extends State<Host> {
         gap
       ],
       card([
+        if (g.lastJudgment == -1)
+          const Text('× Miss · 0 points', style: TextStyle(color: coral)),
         title(g.status, 22),
         if (player != null)
           Text(
@@ -587,7 +592,8 @@ class _HostState extends State<Host> {
             const Text('Already guessed! Try again. You keep your turn.'),
           if (g.guess != null) ...[
             Text('“${g.guess}” • No new match'),
-            button('Miss / repeat', () => act(() => g.judge(null)), coral)
+            button('× Miss · 0 pts', () => act(() => g.judge(null, rev: rev)),
+                coral)
           ] else
             button('Type your guess', () => hostEntry(), mint)
         ] else if (g.playing &&
@@ -600,11 +606,16 @@ class _HostState extends State<Host> {
                   : '“${g.guess}”',
               style: TextStyle(fontSize: g.guess == null ? 16 : 22)),
           gap,
+          if (suggested != null)
+            button(
+                'Accept ${g.board.answers[suggested].label} · ${g.board.answers[suggested].points} pts',
+                () => act(() => g.judge(suggested, rev: rev)),
+                mint),
           pair(
               button(secret ? 'Hide answers' : 'Judge guess',
                   () => setState(() => secret = !secret)),
-              button(phase == Stage.steal ? 'Steal missed' : 'Miss / repeat',
-                  () => act(() => g.judge(null)), coral)),
+              button(phase == Stage.steal ? 'Steal missed' : '× Miss · 0 pts',
+                  () => act(() => g.judge(null, rev: rev)), coral)),
           if (secret) ...[
             gap,
             const Text('Private • tap a hidden answer below to accept it.')

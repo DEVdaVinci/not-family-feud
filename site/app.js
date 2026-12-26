@@ -1,7 +1,7 @@
 import { Peer } from 'peerjs';
 import QRCode from 'qrcode';
 
-const call = (op,value=null,id='') => window.command(JSON.stringify({op,value,id}));
+const call = (op,value=null,id='',rev) => window.command(JSON.stringify({op,value,id,rev}));
 const read = (op,id) => JSON.parse(call(op,null,id));
 const connections = new Map();
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -80,8 +80,8 @@ function button(parent,title,fn,css=''){
   b.onclick=fn;
   return b;
 }
-function move(op,value){
-  call(op,value);
+function move(op,value,rev){
+  call(op,value,'',rev);
   secret=false;
   update();
   window.scrollTo(0,0);
