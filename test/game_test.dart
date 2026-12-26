@@ -164,7 +164,10 @@ void main() {
       final question = Board.fromJson(
           deck.firstWhere((b) => b['question'].contains('noisy burp')));
       final work = question.match('work');
-      expect(question.answers[work].points, 40);
+      expect(question.answers[work].value, 8);
+      expect(question.answers[work].points, 50);
+      expect(question.match('meeting'), work);
+      expect(question.match('library'), greaterThanOrEqualTo(0));
       if (seated) {
         game.players.remove('b');
         game.join(Game.hostId, 'Host', 1);
@@ -447,20 +450,89 @@ void main() {
     expect(game.active, 'c');
   });
 
+  test('a late teammate cannot take a disconnected seat or change buzz order',
+      () {
+    game.join('c', 'Cam', 0);
+    readyAll();
+    game.start([board]);
+    go();
+    bool send(String id, String value) =>
+        game.submit(id, {'rev': game.revision, 'value': value});
+    expect(send('a', 'buzz'), isTrue);
+    expect(send('b', 'buzz'), isTrue);
+    expect(send('c', 'buzz'), isTrue);
+    expect(send('c', 'pear'), isTrue);
+    final seat = game.players['b'];
+    game.disconnect('b');
+    game.disconnect('c');
+    expect(game.join('fake', ' Bob ', 0), isFalse);
+    expect(game.join('late', 'Dee', -1), isTrue);
+    expect(game.players['late']!.team, 1);
+    expect(game.active, 'a');
+    game.judge(0);
+    expect(game.position('b'), 1);
+    expect(game.position('c'), 2);
+    expect(game.join('b', '', -1), isTrue);
+    expect(game.players['b'], same(seat));
+    expect(game.view('b')['mine'], isTrue);
+    expect(game.join('c', '', -1), isTrue);
+    expect(game.view('c')['sent'], isTrue);
+    expect(game.view('c')['place'], 2);
+    expect(game.bank, 30);
+    expect(send('b', 'berry'), isTrue);
+    game.judge(1);
+    expect(game.active, 'c');
+    expect(game.guess, 'pear');
+    expect(game.queued('c'), isFalse);
+    game.judge(2);
+    expect(game.scores, [60, 0]);
+  });
+
+  test(
+      'an offline winner can return to play or pass and late arrivals keep the score',
+      () {
+    readyAll();
+    game.start([board]);
+    go();
+    game.buzz(0, player: 'a');
+    game.disconnect('a');
+    game.judge(0);
+    expect(game.stage, Stage.choice);
+    expect(game.join('late', 'New', 0), isTrue);
+    expect(game.active, 'a');
+    expect(game.join('a', '', -1), isTrue);
+    expect(game.submit('a', {'rev': game.revision, 'value': 'play'}), isTrue);
+    expect(game.active, 'a');
+    game.judge(null);
+    expect(game.active, 'late');
+    expect(game.bank, 30);
+    expect(game.strikes, 1);
+    expect(game.join('watch', 'Watcher', -1), isTrue);
+    expect(game.active, 'late');
+    expect(game.view('watch')['bank'], 30);
+    expect(game.view('watch')['strikes'], 1);
+    expect(game.view('watch')['slots'][0][0], 'apple');
+  });
+
   test('deck is sourced and playable', () async {
     final deck =
         jsonDecode(await rootBundle.loadString('assets/deck.json')) as List;
     final cards = deck.map((e) => Board.fromJson(e)).toList();
     expect(cards.length, greaterThanOrEqualTo(36));
+    expect(cards.every((b) => b.fromEpisode), isTrue);
     expect(cards.map((e) => e.question).toSet(), hasLength(cards.length));
     for (final b in cards) {
       expect(b.source, startsWith('https://'));
-      expect(b.answers.length, inInclusiveRange(3, 6));
+      expect(b.answers.length, inInclusiveRange(3, 8));
       expect(b.answers.last.points, greaterThan(0));
     }
-    expect(cards.first.answers.first.value, 859);
+    expect(cards.first.answers.first.value, 44);
+    final prompts = const LineSplitter()
+        .convert(await rootBundle.loadString('assets/prompts.txt'));
+    expect(prompts, cards.map((b) => b.question).toList());
+    expect(cards.map((b) => b.source).toSet().length, greaterThanOrEqualTo(20));
     final pack = selectBoards(cards, {}, 3);
-    expect(pack.where((b) => b.fromEpisode), hasLength(2));
+    expect(pack.where((b) => b.fromEpisode), hasLength(3));
     for (final card in cards) {
       for (var i = 0; i < card.answers.length; i++) {
         expect(card.match(card.answers[i].label), i,
@@ -473,26 +545,31 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(Party(deck: [
-      board,
-      Board('Two', 'Second', 'Local', 'votes', {'A': 4, 'B': 2}),
-      Board('Three', 'Third', 'Local', 'votes', {'C': 4, 'D': 2})
-    ], prompts: const [], html: ''));
+    final json =
+        await tester.runAsync(() => rootBundle.loadString('assets/deck.json'));
+    final deck = jsonDecode(json!) as List;
+    await tester.pumpWidget(Party(
+      deck: deck.map((e) => Board.fromJson(e)).toList(),
+      prompts: const [],
+      html: '',
+    ));
     expect(find.text('Host and play'), findsOneWidget);
     expect(find.text('Host only'), findsOneWidget);
-    await tester.ensureVisible(find.text('Play published polls'));
+    await tester.ensureVisible(find.text('Play episode rounds'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Play published polls'));
+    await tester.tap(find.text('Play episode rounds'));
     await tester.pumpAndSettle();
     expect(find.text('Get ready to buzz'), findsOneWidget);
-    expect(find.text('Name a fruit'), findsNothing);
+    expect(find.textContaining('Buzz in now'), findsNothing);
     for (var i = 3; i > 0; i--) {
       expect(find.text('$i'), findsOneWidget);
       await tester.pump(const Duration(seconds: 1));
     }
     await tester.pumpAndSettle();
     expect(find.textContaining('Buzz in now'), findsOneWidget);
-    expect(find.text('apple'), findsNothing);
+    for (final data in deck) {
+      expect(find.text(data['answers'][0][0]), findsNothing);
+    }
     await tester.tap(find.text('Coral').last);
     await tester.pumpAndSettle();
     expect(find.text('Judge guess'), findsOneWidget);
@@ -562,6 +639,13 @@ void main() {
     final id = game.active!;
     unawaited(a.close());
     while (await reads.moveNext().timeout(const Duration(seconds: 2))) {}
+    final late = await connect();
+    final later = StreamIterator(late);
+    late.add(jsonEncode({'name': 'Chris', 'team': -1}));
+    final newcomer = await until(later, 'name', 'Chris');
+    expect(newcomer['stage'], 'duel');
+    expect(newcomer['mine'], false);
+    expect(game.active, id);
     final rejoined = await connect();
     final resumed = StreamIterator(rejoined);
     rejoined.add(jsonEncode({'token': id}));

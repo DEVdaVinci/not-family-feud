@@ -20,6 +20,10 @@ button+button{background:#6bdfcf}button:disabled{opacity:.45}
 .buzz{height:120px;font-size:32px;border-radius:60px;box-shadow:0 6px #bc7129}
 #status{color:#ffda6c;font-size:20px;font-weight:750;margin:18px 0 8px}
 #connection,#warning{color:#ffac96}input{background:white;color:#161437;min-width:0}
+#localInvite{margin-top:14px;background:#302e56;padding:0 14px;border-radius:13px}
+#localInvite summary{cursor:pointer;padding:12px 0;color:#ffda6c;font-weight:800}
+#localInvite[open]{padding-bottom:10px}
+#localInvite label{margin-top:0}
 #controls{margin-bottom:20px}label{display:block;margin-top:14px}
 
 #lobbyRoster[hidden],#game #retryJoin[hidden]{display:none}
@@ -179,7 +183,7 @@ function render(s){
     el('meta').textContent='';
     el('status').textContent='';
   }
-  const signature=[s.name||s.stage!=='lobby'?s.rev:'joining',s.stage,s.name,s.team,s.buzz,s.mine,s.countdown,s.place,s.sent,s.retry,s.poll?.length,s.isReady,s.practiceOpen,s.stage==='lobby'?JSON.stringify(s.teams):''].join('/');
+  const signature=!s.name?JSON.stringify(['joining',s.teams,s.openSeats,s.stage==='lobby']):[s.rev,s.stage,s.name,s.team,s.buzz,s.mine,s.countdown,s.place,s.sent,s.retry,s.poll?.length,s.isReady,s.practiceOpen,s.stage==='lobby'?JSON.stringify(s.teams):''].join('/');
   if(last===signature)return;
   last=signature;
   const draft=box.querySelector('input')?.value;
@@ -197,7 +201,11 @@ function render(s){
   }
   const answer=(value,typed=false)=>window.isScorekeeper?window.hostAnswer(value):send({value,typed,rev:s.rev,...(value===true?{face:window.getPortrait?.()}:{})});
   if(!s.name){
-    if(s.stage!=='lobby'){put(box,'small','Watching • Join a team in the next lobby.');return;}
+    if(s.openSeats?.every(n=>n===0)){
+      put(box,'small','Both teams are full. You can watch here.');
+      return;
+    }
+    if(s.stage!=='lobby')put(box,'b','Join the game in progress');
     const name=input('Nickname',18);
     if(window.pickPlayer)window.pickPlayer(name);
     if(draft!=null)name.value=draft;
@@ -206,7 +214,9 @@ function render(s){
       send({name:name.value.trim(),team,face:window.getPortrait?.()});
     }
     put(box,'small','Choose a team or get a spot on the smaller team.');
-    s.teams.forEach((t,team)=>action('Join '+t,()=>takeSeat(team),team?'mint':'coral'));
+    s.teams.forEach((t,team)=>{
+      if(s.openSeats?.[team]!==0)action('Join '+t,()=>takeSeat(team),team?'mint':'coral');
+    });
     action('Pick for me',()=>takeSeat(-1),'alt');
     put(box,'small','For a shared display, leave this page open without joining.');
   }else if(s.stage==='lobby'){
@@ -249,30 +259,79 @@ function render(s){
 
 }
 function connect(){
-  socket=new WebSocket('ws://'+location.host+location.pathname+'/socket');
-  socket.onopen=()=>{
-    el('connection').textContent='';
-    el('controls').inert=false;
-    if(token)send({token});
-  };
-  socket.onmessage=e=>{
-    const data=JSON.parse(e.data);
-    if(data.token){
-      token=data.token;
-      try{sessionStorage.setItem(key,token)}catch{}
-    }else if(!token||data.name||data.warning||data.removed){
-      if(!data.name){
-        token='';
-        try{sessionStorage.removeItem(key)}catch{}
-      }
-      render(data);
+  // Each room has a private, random seat token. Reopening the plain invitation
+  // in this browser can recover it even after the original tab has closed.
+  try{token=localStorage.getItem(key)||token}catch{}
+  function remember(value){
+    for(const storage of ['sessionStorage','localStorage']){
+      try{
+        if(value)window[storage].setItem(key,value);
+        else if(window[storage].getItem(key)===token)window[storage].removeItem(key);
+      }catch{}
+    }
+    token=value;
+  }
+  const invite=location.origin+location.pathname;
+  const panel=put(document.body,'details','');
+  panel.id='localInvite';
+  document.querySelector('header').after(panel);
+  put(panel,'summary','Invite players');
+  const field=put(put(panel,'label','Room link'),'input','');
+  field.readOnly=true;
+  field.value=invite;
+  field.onclick=()=>field.select();
+  const tip=put(panel,'small','Players need to be on the host’s Wi-Fi.');
+  const share=put(panel,'button','Share link');
+  share.onclick=async()=>{
+    if(navigator.share){
+      try{await navigator.share({title:'Poll Party',url:invite});return}
+      catch(error){if(error.name==='AbortError')return}
+    }
+    try{
+      await navigator.clipboard.writeText(invite);
+      share.textContent='Link copied';
+    }catch{
+      field.focus();
+      field.select();
+      tip.textContent='Hold the selected link and choose Copy.';
     }
   };
-  socket.onclose=e=>{
+
+  let stopped=false,reconnect;
+  function open(){
+    if(stopped||socket?.readyState===0||socket?.readyState===1)return;
+    clearTimeout(reconnect);
+    const current=socket=new WebSocket('ws://'+location.host+location.pathname+'/socket');
     el('controls').inert=true;
-    el('connection').textContent=e.code===4001?'You joined in another tab.':'Reconnecting… Keep the host awake and stay on Wi-Fi.';
-    if(e.code!==4001)setTimeout(connect,1500);
-  };
+    current.onopen=()=>{
+      last='';
+      if(token)send({token});
+    };
+    current.onmessage=e=>{
+      if(current!==socket)return;
+      const data=JSON.parse(e.data);
+      if(data.token){
+        remember(data.token);
+        return;
+      }
+      // The host sends a spectator snapshot before processing our resume.
+      if(token&&!data.name&&!data.warning&&!data.removed)return;
+      if(!data.name&&token)remember('');
+      el('connection').textContent='';
+      el('controls').inert=false;
+      render(data);
+    };
+    current.onclose=e=>{
+      if(current!==socket)return;
+      el('controls').inert=true;
+      stopped=e.code===4001;
+      el('connection').textContent=stopped?'You joined in another tab.':'Reconnecting… Keep the host awake and stay on Wi-Fi.';
+      if(!stopped)reconnect=setTimeout(open,1500);
+    };
+  }
+  window.addEventListener('online',open);
+  window.addEventListener('pageshow',open);
+  open();
 }
 connect();
 </script>

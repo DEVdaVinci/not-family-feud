@@ -271,6 +271,49 @@ async function test(){
       }
       await page.getByText('Judge guess',{exact:true}).waitFor({state:'hidden'});
       console.log('Host played from a single seat with two guests, from readiness through scoring');
+      // Everyone can share a public invite without exposing their private seat.
+      for(const device of [page,player,rival]){
+        assert.equal(await device.locator('#inviteCode').innerText(),room);
+        await device.click('#invitePlayers');
+        const panel=device.locator('#pop .roomInvite');
+        assert.equal(await panel.getByLabel('Room link').inputValue(),invite);
+        assert.equal(await panel.locator('strong').innerText(),room);
+        assert.ok(await panel.locator('canvas').evaluate(c=>{
+          const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+          return !c.hidden&&pixels.includes(0)&&pixels.includes(255);
+        }));
+        assert.ok(await panel.getByText('Copy room link',{exact:true}).isEnabled());
+        await device.click('#pop .close');
+      }
+      const newcomer=await browser.newContext(mobile);
+      newcomer.setDefaultTimeout(22000);
+      const late=await newcomer.newPage();
+      await late.goto(invite);
+      await late.locator('#controls input').fill('Kit');
+      await late.locator('.chooser .pic').last().click();
+      await late.getByText('Pick for me',{exact:true}).click();
+      const seat=page.locator('#studio .person[title="Kit"]');
+      await seat.waitFor({timeout:22000});
+      await late.locator('#player').filter({hasText:'Kit'}).waitFor({state:'attached'});
+      const identity=await late.locator('#player').textContent();
+      const gameState=async()=>page.evaluate(()=>{
+        const s=JSON.parse(window.command(JSON.stringify({op:'host'})));
+        return {round:s.round,turn:s.turn,side:s.side,bank:s.bank,cast:s.cast,slots:s.slots};
+      });
+      const beforeReload=await gameState();
+      assert.equal(beforeReload.cast.length,4);
+      assert.equal(await late.locator('.tile.known').count(),2);
+      assert.equal(await late.locator('.marks .on').count(),1);
+      await late.evaluate(()=>sessionStorage.clear());
+      await late.reload();
+      await late.locator('#player').filter({hasText:identity}).waitFor({state:'attached'});
+      await seat.waitFor({timeout:22000});
+      assert.equal(await late.locator('#inviteCode').innerText(),room);
+      assert.equal(await late.locator('.tile.known').count(),2);
+      assert.equal(await late.locator('#controls .chooser').count(),0);
+      assert.deepEqual(await gameState(),beforeReload);
+      await newcomer.close();
+      console.log('In-game sharing, late arrival and durable seat recovery passed');
     }
   }finally{await browser.close()}
 }

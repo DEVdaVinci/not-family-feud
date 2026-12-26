@@ -1,1077 +1,5 @@
 [
   {
-    "topic": "Holidays",
-    "question": "What takes center stage at Thanksgiving dinner?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv",
-    "metric": "responses",
-    "answers": [
-      [
-        "Turkey",
-        859
-      ],
-      [
-        "Ham/Pork",
-        29
-      ],
-      [
-        "Tofurkey",
-        20
-      ],
-      [
-        "Chicken",
-        12
-      ],
-      [
-        "Roast beef",
-        11
-      ],
-      [
-        "Turducken",
-        3
-      ]
-    ]
-  },
-  {
-    "topic": "Holidays",
-    "question": "How do people cook their Thanksgiving main dish?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv",
-    "metric": "responses",
-    "answers": [
-      [
-        "Baked",
-        481
-      ],
-      [
-        "Roasted",
-        378
-      ],
-      [
-        "Fried",
-        47
-      ]
-    ]
-  },
-  {
-    "topic": "Holidays",
-    "question": "What kind of cranberry sauce makes it to the table?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv",
-    "metric": "responses",
-    "answers": [
-      [
-        "Canned",
-        502
-      ],
-      [
-        "Homemade",
-        301
-      ],
-      [
-        "None",
-        146
-      ]
-    ]
-  },
-  {
-    "topic": "Holidays",
-    "question": "How far do people go for Thanksgiving?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv",
-    "metric": "responses",
-    "answers": [
-      [
-        "Stay home",
-        396
-      ],
-      [
-        "In town",
-        276
-      ],
-      [
-        "A short drive",
-        197
-      ],
-      [
-        "Long drive or flight",
-        82
-      ]
-    ]
-  },
-  {
-    "topic": "Holidays",
-    "question": "What age limit did families set for the Thanksgiving kids’ table?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv",
-    "metric": "responses",
-    "answers": [
-      [
-        "10 or younger",
-        518
-      ],
-      [
-        "21 or older",
-        165
-      ],
-      [
-        "12",
-        82
-      ],
-      [
-        "13",
-        41
-      ],
-      [
-        "14",
-        33
-      ],
-      [
-        "16",
-        31
-      ]
-    ]
-  },
-  {
-    "topic": "Holidays",
-    "question": "Name a popular Thanksgiving side dish.",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv",
-    "metric": "selections",
-    "answers": [
-      [
-        "Mashed potatoes",
-        817
-      ],
-      [
-        "Rolls/biscuits",
-        766
-      ],
-      [
-        "Green beans/green bean casserole",
-        686
-      ],
-      [
-        "Yams/sweet potato casserole",
-        631
-      ],
-      [
-        "Corn",
-        464
-      ],
-      [
-        "Carrots",
-        242
-      ]
-    ]
-  },
-  {
-    "topic": "Holidays",
-    "question": "Name a popular Thanksgiving kind of pie.",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv",
-    "metric": "selections",
-    "answers": [
-      [
-        "Pumpkin",
-        729
-      ],
-      [
-        "Apple",
-        514
-      ],
-      [
-        "Pecan",
-        342
-      ],
-      [
-        "Sweet Potato",
-        152
-      ],
-      [
-        "Chocolate",
-        133
-      ],
-      [
-        "Cherry",
-        113
-      ]
-    ]
-  },
-  {
-    "topic": "Holidays",
-    "question": "Name a popular Thanksgiving dessert besides pie.",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv",
-    "metric": "selections",
-    "answers": [
-      [
-        "Ice cream",
-        266
-      ],
-      [
-        "Cookies",
-        204
-      ],
-      [
-        "Cheesecake",
-        191
-      ],
-      [
-        "Brownies",
-        128
-      ],
-      [
-        "Apple cobbler",
-        110
-      ],
-      [
-        "Peach cobbler",
-        103
-      ]
-    ]
-  },
-  {
-    "topic": "Dinner",
-    "question": "How do steak eaters like their steak cooked?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/steak-survey/steak-risk-survey.csv",
-    "metric": "responses",
-    "answers": [
-      [
-        "Medium rare",
-        166
-      ],
-      [
-        "Medium",
-        132
-      ],
-      [
-        "Medium Well",
-        75
-      ],
-      [
-        "Well",
-        36
-      ],
-      [
-        "Rare",
-        23
-      ]
-    ]
-  },
-  {
-    "topic": "Flying",
-    "question": "How often do people recline their seat on a flight?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/flying-etiquette-survey/flying-etiquette.csv",
-    "metric": "responses",
-    "answers": [
-      [
-        "Once in a while",
-        257
-      ],
-      [
-        "Usually",
-        175
-      ],
-      [
-        "Never",
-        171
-      ],
-      [
-        "Always",
-        137
-      ],
-      [
-        "About half the time",
-        118
-      ]
-    ]
-  },
-  {
-    "topic": "Flying",
-    "question": "Who gets the two armrests in a row of three seats?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/flying-etiquette-survey/flying-etiquette.csv",
-    "metric": "responses",
-    "answers": [
-      [
-        "Share them",
-        587
-      ],
-      [
-        "Middle seat",
-        119
-      ],
-      [
-        "First come, first served",
-        87
-      ],
-      [
-        "Aisle and window",
-        18
-      ]
-    ]
-  },
-  {
-    "topic": "Flying",
-    "question": "On a six-hour flight, how many times is it OK to get up from a window seat?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/flying-etiquette-survey/flying-etiquette.csv",
-    "metric": "responses",
-    "answers": [
-      [
-        "Three",
-        296
-      ],
-      [
-        "Twice",
-        277
-      ],
-      [
-        "Four",
-        111
-      ],
-      [
-        "Over five",
-        91
-      ],
-      [
-        "Once",
-        67
-      ],
-      [
-        "Never",
-        13
-      ]
-    ]
-  },
-  {
-    "topic": "Weather",
-    "question": "How do people usually get the weather forecast?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/weather-check/weather-check.csv",
-    "metric": "responses",
-    "answers": [
-      [
-        "Built-in weather app",
-        213
-      ],
-      [
-        "Local TV news",
-        189
-      ],
-      [
-        "Specific app or website",
-        175
-      ],
-      [
-        "The Weather Channel",
-        139
-      ],
-      [
-        "Web search",
-        130
-      ],
-      [
-        "Newspaper",
-        32
-      ]
-    ]
-  },
-  {
-    "topic": "Sleep",
-    "question": "Why might a couple sleep in different beds?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/sleeping-alone-data/sleeping-alone-data.csv",
-    "metric": "selections",
-    "answers": [
-      [
-        "Snoring",
-        220
-      ],
-      [
-        "Illness",
-        126
-      ],
-      [
-        "Different schedules",
-        78
-      ],
-      [
-        "Argument",
-        74
-      ],
-      [
-        "Bathroom trips",
-        58
-      ],
-      [
-        "Child needs a parent",
-        55
-      ]
-    ]
-  },
-  {
-    "topic": "Sleep",
-    "question": "Where might someone sleep when a couple sleeps apart at home?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/sleeping-alone-data/sleeping-alone-data.csv",
-    "metric": "responses",
-    "answers": [
-      [
-        "Another bedroom",
-        185
-      ],
-      [
-        "Sofa or chair",
-        149
-      ],
-      [
-        "Usual bed",
-        106
-      ],
-      [
-        "Second bed in same room",
-        12
-      ],
-      [
-        "Bedroom floor",
-        3
-      ]
-    ]
-  },
-  {
-    "topic": "Geography",
-    "question": "Which states did people put in the US Midwest?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/region-survey/MIDWEST.csv",
-    "metric": "selections",
-    "answers": [
-      [
-        "Iowa",
-        1986
-      ],
-      [
-        "Illinois",
-        1954
-      ],
-      [
-        "Indiana",
-        1825
-      ],
-      [
-        "Wisconsin",
-        1649
-      ],
-      [
-        "Kansas",
-        1622
-      ],
-      [
-        "Nebraska",
-        1582
-      ]
-    ]
-  },
-  {
-    "topic": "Geography",
-    "question": "Which states did people put in the US South?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/region-survey/SOUTH.csv",
-    "metric": "selections",
-    "answers": [
-      [
-        "Georgia",
-        2276
-      ],
-      [
-        "Alabama",
-        2247
-      ],
-      [
-        "Louisiana",
-        2115
-      ],
-      [
-        "Mississippi",
-        2097
-      ],
-      [
-        "South Carolina",
-        2043
-      ],
-      [
-        "Florida",
-        1793
-      ]
-    ]
-  },
-  {
-    "topic": "Movies",
-    "question": "Which of the first six Star Wars films did viewers rank first?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/star-wars-survey/StarWars.csv",
-    "metric": "rankings",
-    "answers": [
-      [
-        "The Empire Strikes Back",
-        289
-      ],
-      [
-        "A New Hope",
-        204
-      ],
-      [
-        "Return of the Jedi",
-        146
-      ],
-      [
-        "The Phantom Menace",
-        129
-      ],
-      [
-        "Revenge of the Sith",
-        36
-      ],
-      [
-        "Attack of the Clones",
-        32
-      ]
-    ]
-  },
-  {
-    "topic": "Movies",
-    "question": "Which of the first six Star Wars films did viewers rank last?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/star-wars-survey/StarWars.csv",
-    "metric": "rankings",
-    "answers": [
-      [
-        "Revenge of the Sith",
-        217
-      ],
-      [
-        "The Phantom Menace",
-        168
-      ],
-      [
-        "A New Hope",
-        161
-      ],
-      [
-        "Return of the Jedi",
-        145
-      ],
-      [
-        "Attack of the Clones",
-        102
-      ],
-      [
-        "The Empire Strikes Back",
-        41
-      ]
-    ]
-  },
-  {
-    "topic": "Movies",
-    "question": "Which Star Wars characters got the most strongly positive votes?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/star-wars-survey/StarWars.csv",
-    "metric": "ratings",
-    "answers": [
-      [
-        "Han Solo",
-        610
-      ],
-      [
-        "Yoda",
-        605
-      ],
-      [
-        "Obi-Wan",
-        591
-      ],
-      [
-        "R2-D2",
-        562
-      ],
-      [
-        "Luke Skywalker",
-        552
-      ],
-      [
-        "Leia",
-        547
-      ]
-    ]
-  },
-  {
-    "topic": "Movies",
-    "question": "Which Star Wars characters got the most strongly negative votes?",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/star-wars-survey/StarWars.csv",
-    "metric": "ratings",
-    "answers": [
-      [
-        "Jar Jar",
-        204
-      ],
-      [
-        "Darth Vader",
-        149
-      ],
-      [
-        "Palpatine",
-        124
-      ],
-      [
-        "Boba Fett",
-        45
-      ],
-      [
-        "Anakin",
-        39
-      ],
-      [
-        "Padmé",
-        34
-      ]
-    ]
-  },
-  {
-    "topic": "Movies",
-    "question": "Name a Star Wars character with lots of “unfamiliar” ratings.",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/star-wars-survey/StarWars.csv",
-    "metric": "ratings",
-    "answers": [
-      [
-        "Padmé",
-        164
-      ],
-      [
-        "Palpatine",
-        156
-      ],
-      [
-        "Lando",
-        148
-      ],
-      [
-        "Boba Fett",
-        132
-      ],
-      [
-        "Jar Jar",
-        109
-      ],
-      [
-        "Anakin",
-        52
-      ]
-    ]
-  },
-  {
-    "topic": "World food",
-    "question": "Name a country worldwide whose cuisine got lots of five-star votes.",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/food-world-cup/food-world-cup-data.csv",
-    "metric": "five-star votes",
-    "answers": [
-      [
-        "Italy",
-        607
-      ],
-      [
-        "United States",
-        404
-      ],
-      [
-        "Mexico",
-        366
-      ],
-      [
-        "France",
-        265
-      ],
-      [
-        "Thailand",
-        242
-      ],
-      [
-        "Japan",
-        236
-      ]
-    ]
-  },
-  {
-    "topic": "World food",
-    "question": "Name a country in Europe whose cuisine got lots of five-star votes.",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/food-world-cup/food-world-cup-data.csv",
-    "metric": "five-star votes",
-    "answers": [
-      [
-        "Italy",
-        607
-      ],
-      [
-        "France",
-        265
-      ],
-      [
-        "Greece",
-        223
-      ],
-      [
-        "Spain",
-        166
-      ],
-      [
-        "Germany",
-        134
-      ],
-      [
-        "Ireland",
-        64
-      ]
-    ]
-  },
-  {
-    "topic": "World food",
-    "question": "Name a country in Asia whose cuisine got lots of five-star votes.",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/food-world-cup/food-world-cup-data.csv",
-    "metric": "five-star votes",
-    "answers": [
-      [
-        "Thailand",
-        242
-      ],
-      [
-        "Japan",
-        236
-      ],
-      [
-        "China",
-        226
-      ],
-      [
-        "India",
-        216
-      ],
-      [
-        "Vietnam",
-        109
-      ],
-      [
-        "South Korea",
-        48
-      ]
-    ]
-  },
-  {
-    "topic": "World food",
-    "question": "Name a country in South America whose cuisine got lots of five-star votes.",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/food-world-cup/food-world-cup-data.csv",
-    "metric": "five-star votes",
-    "answers": [
-      [
-        "Brazil",
-        69
-      ],
-      [
-        "Argentina",
-        47
-      ],
-      [
-        "Chile",
-        29
-      ],
-      [
-        "Colombia",
-        26
-      ],
-      [
-        "Ecuador",
-        19
-      ],
-      [
-        "Uruguay",
-        8
-      ]
-    ]
-  },
-  {
-    "topic": "Candy",
-    "question": "Name a chocolate candy that often won head-to-head votes.",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/candy-power-ranking/candy-data.csv",
-    "metric": "matchup win %",
-    "answers": [
-      [
-        "Reese's Peanut Butter cup",
-        84.1803
-      ],
-      [
-        "Reese's Miniatures",
-        81.8663
-      ],
-      [
-        "Twix",
-        81.6429
-      ],
-      [
-        "Kit Kat",
-        76.7686
-      ],
-      [
-        "Snickers",
-        76.6738
-      ],
-      [
-        "Reese's pieces",
-        73.435
-      ]
-    ]
-  },
-  {
-    "topic": "Candy",
-    "question": "Name a fruity candy that often won head-to-head votes.",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/candy-power-ranking/candy-data.csv",
-    "metric": "matchup win %",
-    "answers": [
-      [
-        "Starburst",
-        67.0376
-      ],
-      [
-        "Skittles original",
-        63.0851
-      ],
-      [
-        "Sour Patch Kids",
-        59.864
-      ],
-      [
-        "Haribo Gold Bears",
-        57.1197
-      ],
-      [
-        "Nerds",
-        55.354
-      ],
-      [
-        "Skittles wildberry",
-        55.1037
-      ]
-    ]
-  },
-  {
-    "topic": "Candy",
-    "question": "Name a caramel candy that often won head-to-head votes.",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/candy-power-ranking/candy-data.csv",
-    "metric": "matchup win %",
-    "answers": [
-      [
-        "Twix",
-        81.6429
-      ],
-      [
-        "Snickers",
-        76.6738
-      ],
-      [
-        "Milky Way",
-        73.0996
-      ],
-      [
-        "100 Grand",
-        66.9717
-      ],
-      [
-        "Rolo",
-        65.7163
-      ],
-      [
-        "Milky Way Simply Caramel",
-        64.3533
-      ]
-    ]
-  },
-  {
-    "topic": "Candy",
-    "question": "Name a peanut or almond candy that often won head-to-head votes.",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/candy-power-ranking/candy-data.csv",
-    "metric": "matchup win %",
-    "answers": [
-      [
-        "Reese's Peanut Butter cup",
-        84.1803
-      ],
-      [
-        "Reese's Miniatures",
-        81.8663
-      ],
-      [
-        "Snickers",
-        76.6738
-      ],
-      [
-        "Reese's pieces",
-        73.435
-      ],
-      [
-        "Reese's stuffed with pieces",
-        72.8879
-      ],
-      [
-        "Peanut butter M&M's",
-        71.4651
-      ]
-    ]
-  },
-  {
-    "topic": "Candy",
-    "question": "Name a crispy rice or wafer candy that often won head-to-head votes.",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/candy-power-ranking/candy-data.csv",
-    "metric": "matchup win %",
-    "answers": [
-      [
-        "Twix",
-        81.6429
-      ],
-      [
-        "Kit Kat",
-        76.7686
-      ],
-      [
-        "100 Grand",
-        66.9717
-      ],
-      [
-        "Nestle Crunch",
-        66.4707
-      ],
-      [
-        "Hershey's Krackel",
-        62.2845
-      ],
-      [
-        "Snickers Crisper",
-        59.5293
-      ]
-    ]
-  },
-  {
-    "topic": "Candy",
-    "question": "Name a candy bar that often won head-to-head votes.",
-    "source": "https://raw.githubusercontent.com/fivethirtyeight/data/master/candy-power-ranking/candy-data.csv",
-    "metric": "matchup win %",
-    "answers": [
-      [
-        "Twix",
-        81.6429
-      ],
-      [
-        "Kit Kat",
-        76.7686
-      ],
-      [
-        "Snickers",
-        76.6738
-      ],
-      [
-        "Milky Way",
-        73.0996
-      ],
-      [
-        "Nestle Butterfinger",
-        70.7356
-      ],
-      [
-        "3 Musketeers",
-        67.6029
-      ]
-    ]
-  },
-  {
-    "topic": "Calendar",
-    "question": "Which seasons did Americans love most in 2005?",
-    "source": "https://news.gallup.com/poll/16939/most-popular-season-coming-end.aspx",
-    "metric": "Gallup 2005 US %",
-    "answers": [
-      [
-        "Spring",
-        36
-      ],
-      [
-        "Fall",
-        27
-      ],
-      [
-        "Summer",
-        25
-      ],
-      [
-        "Winter",
-        11
-      ]
-    ]
-  },
-  {
-    "topic": "Calendar",
-    "question": "Name a top-four favorite month in the US in 2005.",
-    "source": "https://news.gallup.com/poll/16939/most-popular-season-coming-end.aspx",
-    "metric": "Gallup 2005 US %",
-    "answers": [
-      [
-        "May",
-        14
-      ],
-      [
-        "October",
-        13
-      ],
-      [
-        "June",
-        12
-      ],
-      [
-        "December",
-        12
-      ]
-    ]
-  },
-  {
-    "topic": "Calendar",
-    "question": "Name a top-three favorite day of the week in the US in 2005.",
-    "source": "https://news.gallup.com/poll/16939/most-popular-season-coming-end.aspx",
-    "metric": "Gallup 2005 US %",
-    "answers": [
-      [
-        "Friday",
-        29
-      ],
-      [
-        "Saturday",
-        25
-      ],
-      [
-        "Sunday",
-        23
-      ]
-    ]
-  },
-  {
-    "topic": "Sports",
-    "question": "Which sports did Americans most like watching in 2008?",
-    "source": "https://news.gallup.com/poll/4735/sports.aspx",
-    "metric": "Gallup 2008 US %",
-    "answers": [
-      [
-        "Football",
-        41
-      ],
-      [
-        "Baseball",
-        10
-      ],
-      [
-        "Basketball",
-        9
-      ],
-      [
-        "Ice hockey",
-        4
-      ],
-      [
-        "Soccer",
-        3
-      ],
-      [
-        "Auto racing",
-        3
-      ]
-    ]
-  },
-  {
     "topic": "Party supplies",
     "question": "What could you inflate or play by blowing into it?",
     "source": "https://www.gameshownewsnet.com/shortshots/111710.html",
@@ -1082,7 +10,7 @@
         44
       ],
       [
-        "Horn",
+        "Horn/Instrument",
         28
       ],
       [
@@ -1097,7 +25,7 @@
   },
   {
     "topic": "Fine dining",
-    "question": "What would you expect on a millionaire’s dinner menu?",
+    "question": "Which foods do people associate with wealth?",
     "source": "https://www.gameshownewsnet.com/shortshots/050112.html",
     "metric": "Reported votes 05/01/2012",
     "answers": [
@@ -1121,7 +49,7 @@
   },
   {
     "topic": "Working life",
-    "question": "Which jobs leave your muscles aching by quitting time?",
+    "question": "What kind of job could leave you sore after a shift?",
     "source": "https://www.gameshownewsnet.com/shortshots/092911.html",
     "metric": "Reported votes 09/29/2011",
     "answers": [
@@ -1134,7 +62,7 @@
         15
       ],
       [
-        "Trainer",
+        "Trainer/PE teacher",
         8
       ],
       [
@@ -1146,19 +74,23 @@
         4
       ],
       [
-        "Delivery",
+        "Delivery/Mail",
+        3
+      ],
+      [
+        "Landscaper/Gardener",
         3
       ]
     ]
   },
   {
     "topic": "Animals",
-    "question": "Where could you spot a live crab or find one for sale?",
+    "question": "Where are you likely to find crabs?",
     "source": "https://www.gameshownewsnet.com/shortshots/092911.html",
     "metric": "Reported votes 09/29/2011",
     "answers": [
       [
-        "Beach",
+        "Beach/Water",
         75
       ],
       [
@@ -1186,7 +118,7 @@
         54
       ],
       [
-        "Heater",
+        "Heater/Furnace",
         15
       ],
       [
@@ -1205,7 +137,7 @@
   },
   {
     "topic": "Animals",
-    "question": "Which habits might a senior dog share with an elderly person?",
+    "question": "What might both an elderly man and an aging dog do often?",
     "source": "https://www.gameshownewsnet.com/shortshots/112411.html",
     "metric": "Reported votes 11/24/2011",
     "answers": [
@@ -1237,7 +169,7 @@
   },
   {
     "topic": "Working life",
-    "question": "What might make someone quit a job walking dogs?",
+    "question": "What would a professional dog walker dislike about the job?",
     "source": "https://www.gameshownewsnet.com/shortshots/052411.html",
     "metric": "Reported votes 05/24/2011",
     "answers": [
@@ -1274,7 +206,7 @@
     "metric": "Reported votes 05/01/2015",
     "answers": [
       [
-        "Church",
+        "Church/Synagogue",
         48
       ],
       [
@@ -1282,7 +214,7 @@
         21
       ],
       [
-        "Work",
+        "Work/Meeting",
         8
       ],
       [
@@ -1296,6 +228,10 @@
       [
         "Funeral",
         3
+      ],
+      [
+        "Library",
+        3
       ]
     ]
   },
@@ -1306,7 +242,7 @@
     "metric": "Reported votes 05/01/2015",
     "answers": [
       [
-        "Food",
+        "Food/Chinese food",
         61
       ],
       [
@@ -1314,11 +250,11 @@
         31
       ],
       [
-        "Money",
+        "Money/Loan",
         4
       ],
       [
-        "Dog",
+        "Dog/Pet",
         2
       ]
     ]
@@ -1346,11 +282,875 @@
         8
       ],
       [
-        "Cane",
+        "Cane/Walker",
         7
       ],
       [
         "Bible",
+        6
+      ]
+    ]
+  },
+  {
+    "topic": "First aid",
+    "question": "What would you reach for tweezers to get rid of?",
+    "source": "https://www.gameshownewsnet.com/shortshots/102912.html",
+    "metric": "Reported votes 10/29/2012",
+    "answers": [
+      [
+        "Hair/Eyebrows",
+        59
+      ],
+      [
+        "Splinter",
+        36
+      ],
+      [
+        "Hangnail",
+        2
+      ],
+      [
+        "Tick",
+        2
+      ]
+    ]
+  },
+  {
+    "topic": "Expressions",
+    "question": "Complete a familiar saying that begins with “walk the …”",
+    "source": "https://www.gameshownewsnet.com/shortshots/101210.html",
+    "metric": "Reported votes 10/12/2010",
+    "answers": [
+      [
+        "Line",
+        41
+      ],
+      [
+        "Dog",
+        26
+      ],
+      [
+        "Walk",
+        24
+      ],
+      [
+        "Plank",
+        6
+      ]
+    ]
+  },
+  {
+    "topic": "Christmas",
+    "question": "What could a child sitting on Santa’s lap do to ruin his day?",
+    "source": "https://www.gameshownewsnet.com/shortshots/101210.html",
+    "metric": "Reported votes 10/12/2010",
+    "answers": [
+      [
+        "Bathroom accident",
+        62
+      ],
+      [
+        "Tug his beard",
+        13
+      ],
+      [
+        "Cry/Scream",
+        10
+      ],
+      [
+        "Throw up",
+        8
+      ],
+      [
+        "Pass gas",
+        2
+      ]
+    ]
+  },
+  {
+    "topic": "Phrases",
+    "question": "What familiar words or sayings include the word “dog” or “dawg”?",
+    "source": "https://www.gameshownewsnet.com/shortshots/101111.html",
+    "metric": "Reported votes 10/11/2011",
+    "answers": [
+      [
+        "Doggone it",
+        19
+      ],
+      [
+        "Hot dog",
+        18
+      ],
+      [
+        "In the doghouse",
+        7
+      ],
+      [
+        "Dog days",
+        5
+      ],
+      [
+        "What’s up dawg",
+        5
+      ],
+      [
+        "Who let the dogs out",
+        5
+      ]
+    ]
+  },
+  {
+    "topic": "Records",
+    "question": "Which detail on your birth certificate would shock you if it turned out to be wrong?",
+    "source": "https://www.gameshownewsnet.com/shortshots/101111.html",
+    "metric": "Reported votes 10/11/2011",
+    "answers": [
+      [
+        "Parents/Names",
+        68
+      ],
+      [
+        "Birth date",
+        22
+      ],
+      [
+        "Sex",
+        7
+      ],
+      [
+        "Race",
+        3
+      ]
+    ]
+  },
+  {
+    "topic": "Nature",
+    "question": "What sets a frog’s behavior or life cycle apart from a person’s?",
+    "source": "https://www.gameshownewsnet.com/shortshots/110509.html",
+    "metric": "Reported votes 11/05/2009",
+    "answers": [
+      [
+        "Croak/Ribbit",
+        40
+      ],
+      [
+        "Hop/Leap",
+        31
+      ],
+      [
+        "Eat bugs",
+        18
+      ],
+      [
+        "Start as a tadpole",
+        3
+      ],
+      [
+        "Sit on lily pads",
+        3
+      ],
+      [
+        "Dig in mud",
+        2
+      ]
+    ]
+  },
+  {
+    "topic": "Growing up",
+    "question": "What are parents eager for their kids to finally get out of?",
+    "source": "https://www.gameshownewsnet.com/shortshots/050213.html",
+    "metric": "Reported votes 05/02/2013",
+    "answers": [
+      [
+        "Home",
+        36
+      ],
+      [
+        "Diapers",
+        35
+      ],
+      [
+        "School/College",
+        21
+      ],
+      [
+        "Teen years/Puberty",
+        4
+      ]
+    ]
+  },
+  {
+    "topic": "Travel",
+    "question": "Where did surveyed men say they would dread staying overnight?",
+    "source": "https://www.gameshownewsnet.com/shortshots/050213.html",
+    "metric": "Reported votes 05/02/2013",
+    "answers": [
+      [
+        "In-laws",
+        20
+      ],
+      [
+        "Jail/Prison",
+        19
+      ],
+      [
+        "Hospital",
+        12
+      ],
+      [
+        "Office/Work",
+        8
+      ],
+      [
+        "Campsite",
+        7
+      ],
+      [
+        "Couch",
+        7
+      ]
+    ]
+  },
+  {
+    "topic": "Dining",
+    "question": "What did single women find off-putting when their dinner date got the check?",
+    "source": "https://www.gameshownewsnet.com/shortshots/050213.html",
+    "metric": "Reported votes 05/02/2013",
+    "answers": [
+      [
+        "Split the check",
+        37
+      ],
+      [
+        "Make me pay",
+        25
+      ],
+      [
+        "Complain",
+        14
+      ],
+      [
+        "Leave without paying",
+        9
+      ],
+      [
+        "No tip",
+        6
+      ],
+      [
+        "Study the bill",
+        6
+      ],
+      [
+        "Calculate the tip",
+        3
+      ]
+    ]
+  },
+  {
+    "topic": "Preferences",
+    "question": "What do some people enjoy hot while others prefer it cold?",
+    "source": "https://www.gameshownewsnet.com/shortshots/042319.html",
+    "metric": "Reported votes 04/23/2019",
+    "answers": [
+      [
+        "Drinks/Coffee",
+        63
+      ],
+      [
+        "Food/Pizza",
+        22
+      ],
+      [
+        "Weather",
+        8
+      ],
+      [
+        "Shower",
+        6
+      ]
+    ]
+  },
+  {
+    "topic": "Everyday life",
+    "question": "What is usually better left closed?",
+    "source": "https://www.gameshownewsnet.com/shortshots/111210.html",
+    "metric": "Reported votes 11/12/2010",
+    "answers": [
+      [
+        "Mouth",
+        80
+      ],
+      [
+        "Door",
+        8
+      ],
+      [
+        "Fridge",
+        4
+      ],
+      [
+        "Zipper",
+        4
+      ]
+    ]
+  },
+  {
+    "topic": "Sports",
+    "question": "Where did women say they went on the day of the Super Bowl?",
+    "source": "https://www.gameshownewsnet.com/shortshots/111210.html",
+    "metric": "Reported votes 11/12/2010",
+    "answers": [
+      [
+        "Shopping/Mall",
+        61
+      ],
+      [
+        "Home/Another room",
+        13
+      ],
+      [
+        "Friend’s home",
+        7
+      ],
+      [
+        "Watch party",
+        6
+      ],
+      [
+        "Mom’s house",
+        4
+      ],
+      [
+        "Bar",
+        3
+      ]
+    ]
+  },
+  {
+    "topic": "Party games",
+    "question": "Which party game might take ages to finish at a retirement home?",
+    "source": "https://www.gameshownewsnet.com/shortshots/051315.html",
+    "metric": "Reported votes 05/13/2015",
+    "answers": [
+      [
+        "Twister",
+        22
+      ],
+      [
+        "Monopoly",
+        18
+      ],
+      [
+        "Charades",
+        10
+      ],
+      [
+        "Hide and seek",
+        7
+      ],
+      [
+        "Beer pong",
+        5
+      ],
+      [
+        "Bingo",
+        4
+      ]
+    ]
+  },
+  {
+    "topic": "Housework",
+    "question": "What task did women say they disliked but did anyway?",
+    "source": "https://www.gameshownewsnet.com/shortshots/051315.html",
+    "metric": "Reported votes 05/13/2015",
+    "answers": [
+      [
+        "Housecleaning",
+        65
+      ],
+      [
+        "Laundry/Ironing",
+        11
+      ],
+      [
+        "Cooking",
+        9
+      ],
+      [
+        "Shaving/Waxing",
+        4
+      ]
+    ]
+  },
+  {
+    "topic": "Wordplay",
+    "question": "Which English word would make a good rhyme for “zoom”?",
+    "source": "https://www.gameshownewsnet.com/shortshots/051315.html",
+    "metric": "Reported votes 05/13/2015",
+    "answers": [
+      [
+        "Boom",
+        53
+      ],
+      [
+        "Room",
+        19
+      ],
+      [
+        "Broom",
+        16
+      ],
+      [
+        "Doom",
+        3
+      ]
+    ]
+  },
+  {
+    "topic": "Comedy",
+    "question": "Which comedian has earned a fortune making people laugh?",
+    "source": "https://www.gameshownewsnet.com/shortshots/101121.html",
+    "metric": "Reported votes 10/11/2021",
+    "answers": [
+      [
+        "Steve Harvey",
+        20
+      ],
+      [
+        "Jerry Seinfeld",
+        13
+      ],
+      [
+        "Jim Carrey",
+        8
+      ],
+      [
+        "Chris Rock",
+        7
+      ],
+      [
+        "Jay Leno",
+        7
+      ],
+      [
+        "Adam Sandler",
+        5
+      ]
+    ]
+  },
+  {
+    "topic": "Air travel",
+    "question": "What do travelers forget to remove at an airport security checkpoint?",
+    "source": "https://www.gameshownewsnet.com/shortshots/101121.html",
+    "metric": "Reported votes 10/11/2021",
+    "answers": [
+      [
+        "Belt",
+        35
+      ],
+      [
+        "Jewelry/Watch",
+        25
+      ],
+      [
+        "Shoes",
+        21
+      ],
+      [
+        "Glasses/Sunglasses",
+        5
+      ]
+    ]
+  },
+  {
+    "topic": "Wildlife",
+    "question": "What might you spot poking out of a hole in the ground?",
+    "source": "https://www.gameshownewsnet.com/shortshots/111111.html",
+    "metric": "Reported votes 11/11/2011",
+    "answers": [
+      [
+        "Rabbit",
+        25
+      ],
+      [
+        "Mole",
+        12
+      ],
+      [
+        "Gopher",
+        12
+      ],
+      [
+        "Groundhog",
+        11
+      ],
+      [
+        "Snake",
+        10
+      ]
+    ]
+  },
+  {
+    "topic": "Music",
+    "question": "Which boy band, from any era, comes to mind first?",
+    "source": "https://www.gameshownewsnet.com/shortshots/111109.html",
+    "metric": "Reported votes 11/11/2009",
+    "answers": [
+      [
+        "NSYNC",
+        20
+      ],
+      [
+        "Backstreet Boys",
+        15
+      ],
+      [
+        "Jonas Brothers",
+        15
+      ],
+      [
+        "Beatles",
+        13
+      ],
+      [
+        "New Kids on the Block",
+        8
+      ],
+      [
+        "Boyz II Men",
+        5
+      ],
+      [
+        "Jackson 5",
+        4
+      ]
+    ]
+  },
+  {
+    "topic": "Health",
+    "question": "After an operation, what might a careless surgeon have left inside the patient?",
+    "source": "https://www.gameshownewsnet.com/shortshots/111109.html",
+    "metric": "Reported votes 11/11/2009",
+    "answers": [
+      [
+        "Sponge",
+        36
+      ],
+      [
+        "Scalpel/Knife",
+        16
+      ],
+      [
+        "Watch/Jewelry",
+        14
+      ],
+      [
+        "Gauze/Cotton",
+        11
+      ],
+      [
+        "Gloves",
+        5
+      ],
+      [
+        "Needle",
+        4
+      ],
+      [
+        "Forceps",
+        3
+      ]
+    ]
+  },
+  {
+    "topic": "Travel",
+    "question": "Where would a seat right beside a restroom be especially unpleasant?",
+    "source": "https://www.gameshownewsnet.com/shortshots/092721.html",
+    "metric": "Reported votes 09/27/2021",
+    "answers": [
+      [
+        "Restaurant/Bar",
+        46
+      ],
+      [
+        "Plane",
+        25
+      ],
+      [
+        "Bus",
+        11
+      ],
+      [
+        "Theater/Cinema",
+        5
+      ],
+      [
+        "Sports event",
+        4
+      ],
+      [
+        "Doctor’s office",
+        2
+      ],
+      [
+        "Work",
+        2
+      ]
+    ]
+  },
+  {
+    "topic": "Wish list",
+    "question": "What big purchase would you love to make in your lifetime?",
+    "source": "https://www.gameshownewsnet.com/shortshots/092721.html",
+    "metric": "Reported votes 09/27/2021",
+    "answers": [
+      [
+        "House",
+        36
+      ],
+      [
+        "Car/RV",
+        32
+      ],
+      [
+        "Boat",
+        12
+      ],
+      [
+        "Swimming pool",
+        7
+      ]
+    ]
+  },
+  {
+    "topic": "Christmas",
+    "question": "During a scuffle at the North Pole, what might one of Santa’s elves grab to fight with?",
+    "source": "https://www.gameshownewsnet.com/shortshots/110321.html",
+    "metric": "Reported votes 11/03/2021",
+    "answers": [
+      [
+        "Candy cane",
+        27
+      ],
+      [
+        "Toy/Bat",
+        27
+      ],
+      [
+        "Hammer/Tool",
+        10
+      ],
+      [
+        "Reindeer/Antlers",
+        8
+      ],
+      [
+        "Pointed shoes/Outfit",
+        7
+      ],
+      [
+        "Snowball/Ice",
+        6
+      ]
+    ]
+  },
+  {
+    "topic": "Animals",
+    "question": "Which creature comes to mind when you picture a tail shaking?",
+    "source": "https://www.gameshownewsnet.com/shortshots/110321.html",
+    "metric": "Reported votes 11/03/2021",
+    "answers": [
+      [
+        "Dog",
+        67
+      ],
+      [
+        "Cat",
+        9
+      ],
+      [
+        "Bird/Peacock",
+        9
+      ],
+      [
+        "Snake",
+        3
+      ],
+      [
+        "Horse",
+        3
+      ],
+      [
+        "Squirrel",
+        2
+      ]
+    ]
+  },
+  {
+    "topic": "Thanksgiving",
+    "question": "What might a husband do on Thanksgiving that would get him scolded by his wife?",
+    "source": "https://www.gameshownewsnet.com/shortshots/111710.html",
+    "metric": "Reported votes 11/17/2010",
+    "answers": [
+      [
+        "Watch TV/Football",
+        42
+      ],
+      [
+        "Eat/Snack",
+        14
+      ],
+      [
+        "Sleep",
+        14
+      ],
+      [
+        "Skip cleaning",
+        5
+      ],
+      [
+        "Carve badly",
+        5
+      ],
+      [
+        "Drink alcohol",
+        3
+      ],
+      [
+        "Burn the turkey",
+        3
+      ],
+      [
+        "Burp",
+        3
+      ]
+    ]
+  },
+  {
+    "topic": "Shopping",
+    "question": "Which country of manufacture would give you confidence in a purchase?",
+    "source": "https://www.gameshownewsnet.com/shortshots/022515.html",
+    "metric": "Reported votes 02/25/2015",
+    "answers": [
+      [
+        "USA",
+        73
+      ],
+      [
+        "Germany",
+        9
+      ],
+      [
+        "Switzerland",
+        5
+      ],
+      [
+        "Japan",
+        4
+      ]
+    ]
+  },
+  {
+    "topic": "Excuses",
+    "question": "What sort of trouble do people try to escape by talking their way out of it?",
+    "source": "https://www.gameshownewsnet.com/shortshots/092911.html",
+    "metric": "Reported votes 09/29/2011",
+    "answers": [
+      [
+        "Lying",
+        42
+      ],
+      [
+        "Ticket",
+        38
+      ],
+      [
+        "Jail",
+        5
+      ],
+      [
+        "Cheating",
+        3
+      ]
+    ]
+  },
+  {
+    "topic": "Health",
+    "question": "What becomes tricky right after a dentist numbs your mouth?",
+    "source": "https://www.gameshownewsnet.com/shortshots/112411.html",
+    "metric": "Reported votes 11/24/2011",
+    "answers": [
+      [
+        "Eating",
+        54
+      ],
+      [
+        "Talking",
+        18
+      ],
+      [
+        "Drinking",
+        13
+      ],
+      [
+        "Kissing",
+        12
+      ]
+    ]
+  },
+  {
+    "topic": "Bedtime",
+    "question": "As the day winds down, what do you switch off?",
+    "source": "https://www.gameshownewsnet.com/shortshots/052411.html",
+    "metric": "Reported votes 05/24/2011",
+    "answers": [
+      [
+        "Lights",
+        53
+      ],
+      [
+        "TV",
+        32
+      ],
+      [
+        "Computer",
+        9
+      ],
+      [
+        "Mind",
+        3
+      ]
+    ]
+  },
+  {
+    "topic": "Phrases",
+    "question": "Think of a common phrase or word starting with “high.” What comes next?",
+    "source": "https://gameshownewsnet.com/shortshots/050115.html",
+    "metric": "Reported votes 05/01/2015",
+    "answers": [
+      [
+        "School",
+        21
+      ],
+      [
+        "Noon",
+        13
+      ],
+      [
+        "Five",
+        8
+      ],
+      [
+        "Time/Times",
+        7
+      ],
+      [
+        "Tide",
+        6
+      ],
+      [
+        "Way",
         6
       ]
     ]

@@ -147,6 +147,11 @@ window.shuffleSeats=()=>{
   move('shuffle');
 };
 
+function privateId(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)),
+    n=>n.toString(16).padStart(2,'0')).join('');
+}
+
 let failedAttempt='';
 function accept(conn){
   if(connections.size>=40){conn.close();return}
@@ -193,17 +198,21 @@ function accept(conn){
     if(!id){
       // Only token IDs issued to remote devices may resume over PeerJS.
       const resume=typeof m.token==='string' && /^[a-f0-9]{32}$/.test(m.token) && !!read('view',m.token).name;
-      id=resume?m.token:Array.from(crypto.getRandomValues(new Uint8Array(16)),
-        n=>n.toString(16).padStart(2,'0')).join('');
+      id=resume?m.token:privateId();
       if(!resume && (typeof m.name!=='string'||![-1,0,1].includes(m.team)||
         !callJoin(id,m.name.trim(),m.team))){
         id='';
-        warn('Choose a unique nickname and an open team in the lobby.');
+        warn(m.token?'Your previous seat is unavailable. Join again to take a new seat.':
+          'Choose a unique nickname and an open team.');
         return;
       }
       if(resume){
-        for(const [old,key] of connections)if(key===id){connections.delete(old);old.close()}
-        callJoin(id,'',0);
+        if(!callJoin(id,'',0)){id='';warn('Could not restore your seat. Join again.');return}
+        for(const [old,key] of connections)if(key===id){
+          connections.delete(old);
+          if(old.open)old.send(JSON.stringify({moved:true}));
+          old.close();
+        }
       }
       if(!resume)portraits.set(id,validFace(m.face)?m.face:connections.size%8);
       conn.portraitList=null;
@@ -271,6 +280,13 @@ function connectionOptions(server=null){
   if(server)iceServers.push(server);
   return {secure:true,config:{iceServers,iceCandidatePoolSize:2,sdpSemantics:'unified-plan'}};
 }
+// Share only the public room code, never a player's private resume token.
+window.roomInvite=()=>{
+  if(!roomCode)return null;
+  const url=new URL(location.pathname,location.origin);
+  url.hash=roomCode;
+  return {code:roomCode,url:url.href};
+};
 function invite(){
   const panel=el('room');
   let server;
@@ -296,15 +312,14 @@ function invite(){
     put(panel,'div','','roomHealth').id='roomHealth';
     const card=put(panel,'details','');
     put(card,'summary','Show QR code');
-    const url=new URL(location.pathname,location.origin);
-    url.hash=roomCode;
-    panel.dataset.invite=url.href;
+    const {url}=window.roomInvite();
+    panel.dataset.invite=url;
     const qr=put(card,'canvas','');
     qr.id='qr';
-    QRCode.toCanvas(qr,url.href,{width:200});
+    QRCode.toCanvas(qr,url,{width:200});
     button(panel,'Copy room link',async e=>{
-      try{await navigator.clipboard.writeText(url.href);e.target.textContent='Link copied'}
-      catch{put(panel,'p',url.href)}
+      try{await navigator.clipboard.writeText(url);e.target.textContent='Link copied'}
+      catch{put(panel,'p',url)}
     });
   });
   let reconnectTimer;
@@ -346,10 +361,32 @@ function join(code){
     el('turnResult').textContent=error.message;
     return;
   }
+  roomCode=code;
   history.replaceState(null,'','#'+code);
   // A typed code changes the room after the shared controller script runs.
   key='party'+location.hash;
-  try{token=sessionStorage.getItem(key)||''}catch{token=''}
+  // Keep a seat across closed tabs, even when the invitation is opened
+  // from a text message. Fall back to the old session key in private mode.
+  const seatKey=key+':seat';
+  const tab=privateId();
+  function storedSeat(){
+    try{return JSON.parse(localStorage.getItem(seatKey))}catch{return null}
+  }
+  function saveSeat(id){
+    token=id;
+    try{
+      if(id)localStorage.setItem(seatKey,JSON.stringify({token:id,tab}));
+      else localStorage.removeItem(seatKey);
+      sessionStorage.removeItem(key);
+    }catch{
+      try{
+        if(id)sessionStorage.setItem(key,id);
+        else sessionStorage.removeItem(key);
+      }catch{}
+    }
+  }
+  token=storedSeat()?.token||'';
+  if(!token)try{token=sessionStorage.getItem(key)||''}catch{}
   enter();
   let channel, attempts=0, deadline, grace;
   const message=el('connection');
@@ -365,7 +402,27 @@ function join(code){
     clearTimeout(retry);
     retry=null;
   }
+  // The old tab must not try to take the seat back on every reconnect.
+  let moved=false;
+  function relinquish(){
+    moved=true;
+    clearTimers();
+    const old=channel;
+    channel=null;
+    old?.close();
+    peer?.destroy();
+    connected=false;
+    controls.inert=true;
+    retryButton.hidden=true;
+    message.textContent='You joined in another tab. Continue playing there.';
+  }
+  window.addEventListener('storage',event=>{
+    if(event.key!==seatKey||!token||moved)return;
+    const seat=storedSeat();
+    if(seat?.token===token&&seat.tab!==tab)relinquish();
+  });
   function retryJoin(reason){
+    if(moved)return;
     clearTimers();
     const old=channel;
     channel=null;
@@ -383,13 +440,13 @@ function join(code){
     }
   }
   function restart(){
-    if(connected)return;
+    if(connected||moved)return;
     clearTimers();
     attempts=0;
     link();
   }
   function link(){
-    if(channel||connected)return;
+    if(channel||connected||moved)return;
     retryButton.hidden=true;
     if(!peer||peer.destroyed){
       message.textContent='Contacting the room service…';
@@ -447,6 +504,11 @@ function join(code){
     current.on('data',raw=>{
       if(channel!==current||typeof raw!=='string')return;
       const data=JSON.parse(raw);
+      if(data.moved){relinquish();return}
+      if(data.faces)remoteFaces=data.faces;
+      // The host can broadcast an anonymous snapshot before it processes
+      // our resume request. Wait for the private reply or an explicit denial.
+      if(token&&!data.name&&!data.token&&!data.warning&&!data.removed)return;
       if(!connected){
         clearTimers();
         attempts=0;
@@ -456,11 +518,9 @@ function join(code){
         retryButton.hidden=true;
       }
       if(data.token){
-        token=data.token;
-        try{sessionStorage.setItem(key,token)}catch{}
-      }else if(!token||data.name||data.warning){
-        if(!data.name){token='';try{sessionStorage.removeItem(key)}catch{}}
-        if(data.faces)remoteFaces=data.faces;
+        saveSeat(data.token);
+      }else{
+        if(!data.name&&token)saveSeat('');
         render(data);
       }
     });

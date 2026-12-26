@@ -26,12 +26,21 @@ class Board {
   final answers = <Answer>[];
   late final matcher = AnswerMatcher(answers.map((a) => a.label));
   int match(String guess) => matcher.find(guess);
-  bool get fromEpisode => source.contains('gameshownewsnet.com/');
+  late final bool fromEpisode = _isEpisode();
+
+  bool _isEpisode() {
+    final uri = Uri.tryParse(source);
+    return uri != null &&
+        uri.scheme == 'https' &&
+        (uri.host == 'gameshownewsnet.com' ||
+            uri.host == 'www.gameshownewsnet.com') &&
+        RegExp(r'^/shortshots/[0-9]{6}\.html$').hasMatch(uri.path);
+  }
+
   String get credit {
-    if (fromEpisode) return '$metric • Family Feud recap by Game Show Newsnet';
-    if (source.contains('github')) return '$metric • FiveThirtyEight';
     if (topic == 'Family poll') return 'Votes in this room';
-    return '$metric • Gallup';
+    if (fromEpisode) return '$metric • Family Feud recap by Game Show Newsnet';
+    return metric;
   }
 
   factory Board.fromJson(Map<String, dynamic> data) => Board(
@@ -42,12 +51,12 @@ class Board {
       {for (final pair in data['answers']) pair[0] as String: pair[1] as num});
 }
 
-// Favor reported television surveys while rotating topics and avoiding
-// repeats until the rest of the bank has been played.
+// Rotate episode topics and avoid repeating a board until the pool is exhausted.
 List<Board> selectBoards(List<Board> deck, Set<Board> used, int count) {
+  final episodes = deck.where((b) => b.fromEpisode).toList();
   final chosen = <Board>[];
-  while (chosen.length < count && chosen.length < deck.length) {
-    final pool = deck
+  while (chosen.length < count && chosen.length < episodes.length) {
+    final pool = episodes
         .where((b) => !used.contains(b) && !chosen.contains(b))
         .toList()
       ..shuffle();
@@ -55,13 +64,9 @@ List<Board> selectBoards(List<Board> deck, Set<Board> used, int count) {
       used.clear();
       continue;
     }
-    final preferEpisode = chosen.length % 3 != 2;
-    final preferred =
-        pool.where((b) => b.fromEpisode == preferEpisode).toList();
-    final options = preferred.isEmpty ? pool : preferred;
-    final board = options.firstWhere(
+    final board = pool.firstWhere(
         (b) => chosen.every((other) => other.topic != b.topic),
-        orElse: () => options.first);
+        orElse: () => pool.first);
     used.add(board);
     chosen.add(board);
   }
@@ -268,16 +273,16 @@ class Game {
       return true;
     }
     if (side == -1) side = pickTeam();
-    if (stage != Stage.lobby ||
-        name.isEmpty ||
+    if (name.trim().isEmpty ||
         name.length > 18 ||
         side < 0 ||
         side > 1 ||
         members(side).length >= 8 ||
-        players.values.any((p) => p.name.toLowerCase() == name.toLowerCase())) {
+        players.values
+            .any((p) => p.name.toLowerCase() == name.trim().toLowerCase())) {
       return false;
     }
-    players[token] = Player(name, side);
+    players[token] = Player(name.trim(), side);
     return true;
   }
 
@@ -423,7 +428,8 @@ class Game {
       if (other != null) _line.add(other);
     }
     firstPoints ??= points;
-    _line.removeWhere((id) => !players[id]!.online && !queued(id));
+    // Keep disconnected seats in buzz order. The host can rule on a
+    // spoken guess if the player is still offline when their turn arrives.
     if (_line.isNotEmpty && shown.length < board.answers.length) {
       active = _line.first;
       team = players[active]!.team;
@@ -440,7 +446,7 @@ class Game {
     if (shown.length == board.answers.length) {
       _award(team);
     } else {
-      active = players[best]!.online ? best : representative(team);
+      active = best;
       stage = Stage.choice;
     }
   }
@@ -622,6 +628,8 @@ class Game {
       'hostName': hostPlayer?.name,
       'team': p?.team,
       'buzz': canBuzz(id),
+      if (p == null)
+        'openSeats': [8 - members(0).length, 8 - members(1).length],
       'isReady': p?.ready ?? false,
       'allReady': allReady,
       if (stage == Stage.lobby) ...{

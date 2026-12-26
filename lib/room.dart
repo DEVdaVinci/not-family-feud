@@ -114,21 +114,25 @@ class Room extends ChangeNotifier {
     final id = _clients[socket]!;
     if (id.isEmpty) {
       final token = message['token'];
-      final resume = token is String &&
-          token != Game.hostId &&
-          game.players.containsKey(token);
-      final key = resume ? token : _secret();
+      if (token != null &&
+          (token is! String ||
+              token == Game.hostId ||
+              !game.players.containsKey(token))) {
+        _send(
+            socket, 'This seat is no longer available. Join with a nickname.');
+        return;
+      }
+      final key = token as String? ?? _secret();
       final name = message['name'];
       final team = message['team'];
-      if (!resume &&
+      if (token == null &&
           (name is! String ||
               team is! int ||
               !game.join(key, name.trim(), team))) {
-        _send(
-            socket, 'Choose a unique nickname and an open team in the lobby.');
+        _send(socket, 'Choose a unique nickname and an open team.');
         return;
       }
-      if (resume) {
+      if (token != null) {
         game.players[key]!.online = true;
         for (final old
             in _clients.keys.where((s) => _clients[s] == key).toList()) {

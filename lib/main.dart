@@ -350,7 +350,7 @@ class _HostState extends State<Host> {
               selected: {count},
               onSelectionChanged: (s) => setState(() => count = s.first)),
           gap,
-          button(room.urls.isEmpty ? 'Play published polls' : 'Start game',
+          button(room.urls.isEmpty ? 'Play episode rounds' : 'Start game',
               waiting || (room.urls.isNotEmpty && !g.allReady) ? null : start),
           gap,
           button('Name teams', renameTeams, mint),
@@ -385,19 +385,42 @@ class _HostState extends State<Host> {
                     '2   Wait for Go, then buzz and type. Guesses count in buzz order. Repeats get another try. The highest answer wins control. Earlier buzzes break ties.\n\n'
                     '3   Play or pass. Take turns finding new answers. The host accepts synonyms and marks repeats or misses as strikes. After three strikes the other side has one guess to steal.\n\n'
                     '4   Clear the board or steal to claim the revealed points. The first round pays ×1, the second ×2 and later rounds ×3. Highest total wins.\n\n'
-                    '5   On paper or out loud, use the host controls for any turn. A phone can reconnect in the same tab. Keep the host on this screen throughout.')
+                    '5   On paper or out loud, use the host controls for any turn. Use the same browser to reopen your link and resume your seat. Keep the host on this screen throughout.')
               ]),
           ExpansionTile(
               tilePadding: EdgeInsets.zero,
-              title: title('About the polls', 20),
+              title: title('About the questions', 20),
               children: const [
                 SelectableText(
-                    'Historical survey selections, rankings and head-to-head wins. Scores use rank, with 10 points per rank step. Source figures appear after each round.\n\nFiveThirtyEight data • CC BY 4.0 • aggregated and relabeled\nhttps://github.com/fivethirtyeight/data\nhttps://creativecommons.org/licenses/by/4.0/\n\nGallup • US polls, 2005 and 2008. Family polls use votes collected here in memory.')
+                    'Every prompt is based on an episode reported by Game Show Newsnet. Check the recap after each round. Scores use rank points. Poll the family uses the same questions with votes from this room.')
               ])
         ])
       ];
 
-  Widget joinPanel() => card([
+  Future<void> invitePlayers() => showDialog<void>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+            builder: (ctx, refreshPanel) => AlertDialog(
+                  title: const Text('Invite players'),
+                  content: SingleChildScrollView(
+                      child:
+                          SizedBox(width: 340, child: joinPanel(refreshPanel))),
+                  actions: [
+                    TextButton(
+                        onPressed: () async {
+                          await Clipboard.setData(
+                              ClipboardData(text: room.urls[network]));
+                          if (ctx.mounted) Navigator.pop(ctx);
+                        },
+                        child: const Text('Copy room link')),
+                    TextButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        child: const Text('Close')),
+                  ],
+                )),
+      );
+
+  Widget joinPanel([StateSetter? refreshPanel]) => card([
         title('Join on the same Wi-Fi', 22),
         gap,
         if (room.urls.length > 1)
@@ -409,7 +432,10 @@ class _HostState extends State<Host> {
                   DropdownMenuItem(
                       value: i, child: Text(Uri.parse(room.urls[i]).host))
               ],
-              onChanged: (i) => setState(() => network = i!)),
+              onChanged: (i) {
+                setState(() => network = i!);
+                refreshPanel?.call(() {});
+              }),
         Center(
             child: QrImageView(
                 data: room.urls[network],
@@ -634,8 +660,7 @@ class _HostState extends State<Host> {
         gap,
         for (var i = 0; i < g.board.answers.length; i++) slot(i),
         if (phase == Stage.reveal)
-          SelectableText(
-              '${g.board.source.contains("github") ? "FiveThirtyEight • CC BY 4.0 • adapted\n" : ""}${g.board.source}',
+          SelectableText(g.board.source,
               style: const TextStyle(fontSize: 13, color: muted)),
       ],
       if (phase != Stage.finish)
@@ -664,6 +689,12 @@ class _HostState extends State<Host> {
                                       fit: BoxFit.scaleDown,
                                       child: title('Poll Party', 26)))),
                           const SizedBox(width: 6),
+                          if (room.urls.isNotEmpty && g.stage != Stage.lobby)
+                            IconButton(
+                              tooltip: 'Invite players',
+                              onPressed: invitePlayers,
+                              icon: const Icon(Icons.person_add_alt_1),
+                            ),
                           tag(room.urls.isEmpty
                               ? 'Local'
                               : 'Wi-Fi • ${g.players.length}')

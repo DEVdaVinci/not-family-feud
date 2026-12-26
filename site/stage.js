@@ -30,6 +30,45 @@ function popup(title){
   el('pop').showModal();
   return box;
 }
+function shareRoom(room){
+  const panel=put(popup('Invite players'),'div','','roomInvite');
+  put(panel,'small','Room code');
+  put(panel,'strong',room.code);
+  const qr=put(panel,'canvas','');
+  qr.setAttribute('role','img');
+  qr.setAttribute('aria-label','Scan to join room '+room.code);
+  QRCode.toCanvas(qr,room.url,{width:220}).catch(()=>{qr.hidden=true});
+  put(panel,'p','Scan the code or send the link. Returning players should open it in the same browser.');
+  if(navigator.share){
+    button(panel,'Share room',async()=>{
+      try{await navigator.share({title:'Poll Party',url:room.url})}
+      catch(error){if(error.name!=='AbortError')status.textContent='Use Copy room link instead.'}
+    },'mint');
+  }
+  button(panel,'Copy room link',async()=>{
+    try{
+      await navigator.clipboard.writeText(room.url);
+      status.textContent='Link copied';
+    }catch{
+      field.focus();
+      field.select();
+      status.textContent='Press and hold the link to copy it.';
+    }
+  });
+  const status=put(panel,'small','');
+  status.setAttribute('role','status');
+  const field=put(panel,'input','');
+  field.setAttribute('aria-label','Room link');
+  field.value=room.url;
+  field.readOnly=true;
+  field.onclick=()=>field.select();
+}
+function roomButton(parent,room){
+  const open=button(parent,'Invite',()=>shareRoom(room),'alt');
+  open.id='invitePlayers';
+  open.setAttribute('aria-haspopup','dialog');
+  put(open,'b',room.code).id='inviteCode';
+}
 function avatars(parent,choose){
   const grid=put(parent,'div','','portraits');
   const labels=['Yellow hoodie','Teal polo','Pink shirt','Green sweatshirt','Orange blouse','Red sweater','Purple overalls','Blue shirt'];
@@ -205,6 +244,7 @@ function podium(parent,s,side){
 let previousRound,visibleTiles=[],lastEvent=0;
 window.showStage=s=>{
   const studio=el('studio');
+  const invite=window.roomInvite();
   if(s.buzz && !el('controls').querySelector('.buzz'))window.scrollTo(0,0);
   studio.replaceChildren();
   el('slots').hidden=true;
@@ -212,6 +252,7 @@ window.showStage=s=>{
   el('game').classList.toggle('judge',hosting&&!s.name);
   const lobby=s.stage==='lobby',finish=s.stage==='finish';
   if(lobby&&!solo&&(roomCode||s.name||!hosting)){
+    if(invite)roomButton(studio,invite);
     if(s.name)put(studio,'div',(hosting?'Host and play • ':'')+s.name+' · '+s.teams[s.team],'mySeat');
     else if(hosting)put(studio,'div','Host only • You judge both teams','mySeat');
     if(hosting && failedAttempt)put(studio,'small',failedAttempt,'joinFailure');
@@ -219,7 +260,8 @@ window.showStage=s=>{
     return;
   }
   const head=put(studio,'div','','showhead');
-  put(head,'strong','Poll Party');
+  if(invite)roomButton(head,invite);
+  else put(head,'strong','Poll Party');
   put(head,'span',lobby?'Game lobby':finish?'Final scores':s.round?'Round '+s.round+' / '+s.total:'Family poll');
   const stage=put(studio,'div','','arena');
   if(solo){
