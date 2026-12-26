@@ -421,12 +421,13 @@ function drawHost(s){
     if(s.suggested!=null){
       const [label,points]=s.answers[s.suggested];
       action('Accept '+label+' · '+points+' pts','judge',s.suggested,'mint');
-    }else if(s.guess){
+      put(box,'small','Suggested match. Choose Accept or Miss to score this guess.');
+    }else if(s.guess&&!s.mine){
       const idx=call('match',s.guess);
       put(box,'small',idx>=0?'Already revealed. Check for a repeat.':'Check the wording before marking a miss.');
     }
     if(s.mine){
-      put(box,'small','Your answer is locked. Take a miss to continue.');
+      if(s.suggested==null)put(box,'small','No new match for your guess.');
       action('× Miss · 0 pts','judge',null,'coral');
       return;
     }

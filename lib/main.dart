@@ -590,13 +590,10 @@ class _HostState extends State<Host> {
         if (g.playing && g.active == Game.hostId) ...[
           if (g.retry)
             const Text('Already guessed! Try again. You keep your turn.'),
-          if (g.guess != null) ...[
-            Text('“${g.guess}” • No new match'),
-            button('× Miss · 0 pts', () => act(() => g.judge(null, rev: rev)),
-                coral)
-          ] else
+          if (g.guess == null)
             button('Type your guess', () => hostEntry(), mint)
-        ] else if (g.playing &&
+        ],
+        if (g.playing &&
             (g.hostPlayer == null ||
                 g.guess != null ||
                 player?.online != true)) ...[
@@ -611,12 +608,16 @@ class _HostState extends State<Host> {
                 'Accept ${g.board.answers[suggested].label} · ${g.board.answers[suggested].points} pts',
                 () => act(() => g.judge(suggested, rev: rev)),
                 mint),
-          pair(
-              button(secret ? 'Hide answers' : 'Judge guess',
-                  () => setState(() => secret = !secret)),
-              button(phase == Stage.steal ? 'Steal missed' : '× Miss · 0 pts',
-                  () => act(() => g.judge(null, rev: rev)), coral)),
-          if (secret) ...[
+          if (g.active == Game.hostId)
+            button('× Miss · 0 pts', () => act(() => g.judge(null, rev: rev)),
+                coral)
+          else
+            pair(
+                button(secret ? 'Hide answers' : 'Judge guess',
+                    () => setState(() => secret = !secret)),
+                button(phase == Stage.steal ? 'Steal missed' : '× Miss · 0 pts',
+                    () => act(() => g.judge(null, rev: rev)), coral)),
+          if (secret && g.active != Game.hostId) ...[
             gap,
             const Text('Private • tap a hidden answer below to accept it.')
           ]

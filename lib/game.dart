@@ -387,29 +387,26 @@ class Game {
   void _resolveFront() {
     final value = _pending.remove(active);
     if (value == null) return;
-    _gradeTyped(value);
+    _holdGuess(value);
   }
 
-  // A dedicated judge has the final say, even for an exact or fuzzy match.
+  // The host has the final say in both team modes, including on their own turn.
   // Keep the suggested tile private until the host explicitly accepts it.
   int? get suggestedTile {
-    if (hostPlayer != null || guess == null) return null;
+    if (guess == null) return null;
     final index = board.match(guess!);
     return index >= 0 && !shown.contains(index) ? index : null;
   }
 
-  void _gradeTyped(String value) {
-    final index = board.match(value);
+  void _holdGuess(String value) {
     if (_line.isNotEmpty &&
-        (shown.contains(index) || _used.contains(value.toLowerCase()))) {
+        (shown.contains(board.match(value)) ||
+            _used.contains(value.toLowerCase()))) {
       retry = true;
-      revision++;
-    } else if (hostPlayer != null && index >= 0 && !shown.contains(index)) {
-      judge(index);
     } else {
       guess = value;
-      revision++;
     }
+    revision++;
   }
 
   void _advanceLine(int points) {
@@ -606,7 +603,7 @@ class Game {
         guess == null &&
         value.trim().isNotEmpty &&
         value.length <= 60) {
-      _gradeTyped(value.trim());
+      _holdGuess(value.trim());
       return true;
     }
     return false;

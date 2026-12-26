@@ -240,18 +240,35 @@ async function test(){
       await page.locator('#controls input').fill(top);
       assert.equal(await page.getByText('Judge guess',{exact:true}).count(),0);
       await page.getByText('Submit answer',{exact:true}).click();
+      const accept=page.locator('#host button').filter({hasText:/^Accept /});
+      await accept.waitFor();
+      assert.equal(await player.locator('.tile.known').count(),0);
+      assert.equal(await page.locator('#host').getByText('Judge guess',{exact:true}).count(),0);
+      await accept.click();
       await player.waitForSelector('.tile.known');
       assert.equal(await player.locator('.tile.known').count(),1);
       await rival.getByText(/Already guessed/).waitFor();
       const second=await page.evaluate(()=>JSON.parse(window.command(JSON.stringify({op:'host'}))).answers[1][0].split('/')[0]);
       await rival.locator('#controls input').fill(second);
       await rival.getByText('Send to host',{exact:true}).click();
+      await accept.waitFor();
+      assert.equal(await player.locator('.tile.known').count(),1);
+      await accept.click();
       await player.locator('.tile.known').nth(1).waitFor();
       await page.getByText('Play',{exact:true}).click();
       await page.locator('#studio .turn').filter({hasText:hostLabel}).waitFor();
-      await page.locator('#controls input').fill('no new matching guess for this board');
+      const third=await page.evaluate(()=>JSON.parse(window.command(JSON.stringify({op:'host'}))).answers[2][0].split('/')[0]);
+      const bankBefore=await player.locator('.meter strong').innerText();
+      await page.locator('#controls input').fill(third);
       await page.getByText('Submit answer',{exact:true}).click();
+      await accept.waitFor();
       await page.getByText('× Miss · 0 pts',{exact:true}).click();
+      for(const device of [page,player,rival]){
+        await device.locator('.lastMiss').waitFor();
+        assert.equal(await device.locator('.meter strong').innerText(),bankBefore);
+        assert.equal(await device.locator('.tile.known').count(),2);
+        assert.equal(await device.locator('.marks .on').count(),1);
+      }
       await page.getByText('Judge guess',{exact:true}).waitFor({state:'hidden'});
       console.log('Host played from a single seat with two guests, from readiness through scoring');
     }
