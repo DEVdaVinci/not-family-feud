@@ -20,7 +20,54 @@ button+button{background:#6bdfcf}button:disabled{opacity:.45}
 .buzz{height:120px;font-size:32px;border-radius:60px;box-shadow:0 6px #bc7129}
 #status{color:#ffda6c;font-size:20px;font-weight:750;margin:18px 0 8px}
 #connection,#warning{color:#ffac96}input{background:white;color:#161437;min-width:0}
+#localInvite{margin-top:14px;background:#302e56;padding:0 14px;border-radius:13px}
+#localInvite summary{cursor:pointer;padding:12px 0;color:#ffda6c;font-weight:800}
+#localInvite[open]{padding-bottom:10px}
+#localInvite label{margin-top:0}
 #controls{margin-bottom:20px}label{display:block;margin-top:14px}
+
+#lobbyRoster[hidden],#game #retryJoin[hidden]{display:none}
+#lobbyRoster{
+  --paper:#101a40;--line:#ffffff24;
+  max-width:840px;margin:14px auto;padding:clamp(12px,3vw,24px);border-radius:18px;
+  background:linear-gradient(132deg,#17265a,var(--paper) 62%);color:#fff;
+  border:1px solid #7286ca;box-shadow:0 10px 30px #0005;text-align:left
+}
+#lobbyRoster .lobbyHeading,#lobbyRoster h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#lobbyRoster h2{font-size:clamp(1.35rem,5.2vw,2rem);letter-spacing:-.03em;margin:0;line-height:1.15}
+#lobbyRoster .totals{color:#ffe296;font-weight:800;font-size:1rem;white-space:nowrap}
+#lobbyRoster .roomPrompt{font-size:.97rem;margin:6px 0 15px;color:#d1ddff}
+#lobbyRoster .teamLists{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#lobbyRoster .teamLists section{--accent:#ff9a86;background:#090f2a99;border-radius:12px;overflow:hidden;padding-bottom:6px}
+#lobbyRoster .teamLists .blueTeam{--accent:#77efdf}
+#lobbyRoster .teamLists h3{
+  color:var(--accent);border-top:4px solid currentColor;background:#ffffff0c;
+  padding:10px 12px;margin:0;font-size:1.1rem;overflow-wrap:anywhere
+}
+#lobbyRoster h3 b{font-size:.9rem;color:#fff;font-variant-numeric:tabular-nums}
+#lobbyRoster small{display:block;margin:9px 10px;color:#ced9f6;font-size:.86rem}
+#lobbyRoster .checked{color:#7df4d9}
+#lobbyRoster .pending{color:#ffdb7c}
+#lobbyRoster .away,#lobbyRoster .joinFailure,.roomHealth{color:#ffada4}
+#lobbyRoster .lobbyPlayer{display:flex;align-items:center;gap:9px;padding:6px 10px;min-height:52px}
+.lobbyPlayer+.lobbyPlayer{border-top:1px solid var(--line)}
+.lobbyPlayer b{flex:1;overflow-wrap:anywhere;min-width:0}
+#lobbyRoster .selfLabel{display:inline-block;margin:0 0 0 5px;color:#bdceff;font-size:.76rem}
+.lobbyPlayer span{font-weight:bold;font-size:.9rem}
+#lobbyRoster .lobbyPlayer .avatar{width:34px;box-shadow:0 0 0 2px var(--accent)}
+#lobbyRoster .lobbyPlayer button{padding:0;width:42px;min-height:42px;margin:0;box-shadow:none;font-size:1.35rem;background:transparent;color:#d5e0ff}
+#lobbyRoster .guestList{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+#lobbyRoster .guestList h3{margin:0 0 8px;font-size:.92rem;color:#c9d6ff}
+#lobbyRoster .guestList span{display:inline-block;padding:6px 11px;border-radius:8px;background:#273b74;margin:2px 6px 2px 0;font-weight:700;font-size:.92rem}
+#lobbyRoster>button{margin-top:16px}
+@media(max-width:700px){
+  #lobbyRoster .teamLists{grid-template-columns:minmax(0,1fr);gap:10px}
+  #lobbyRoster .teamLists h3{padding:7px 11px;font-size:1rem}
+  #lobbyRoster .lobbyPlayer{min-height:45px;padding:4px 9px}
+  #lobbyRoster .totals{font-size:.89rem}
+}
+.countIn{font-size:clamp(4rem,14vw,7rem);font-weight:900;line-height:1.1;text-align:center;color:#ffd36a}
+#controls .queueNote{flex-basis:100%;text-align:center;font-weight:bold}
 </style>
 <header>Poll Party <small id="player"></small></header>
 <p id="connection" role="alert">Connecting…</p>
@@ -29,6 +76,7 @@ button+button{background:#6bdfcf}button:disabled{opacity:.45}
 <h2 id="question"></h2>
 <div id="status" aria-live="polite"></div>
 <div id="warning" role="alert"></div>
+<section id="lobbyRoster" aria-live="polite" hidden></section>
 <div id="controls"></div>
 <div id="slots"></div>
 <small id="credit"></small>
@@ -47,11 +95,74 @@ function put(parent,tag,text,css=''){
   parent.append(node);
   return node;
 }
+function drawRoster(s){
+  const panel=el('lobbyRoster');
+  const host=window.isScorekeeper;
+  panel.hidden=s.stage!=='lobby'||(host&&!s.guests);
+  if(panel.hidden)return;
+  const ready=s.cast.filter(p=>p[2]&&p[4]).length;
+  const online=s.cast.filter(p=>p[2]).length;
+  const guests=s.guests||[];
+  panel.replaceChildren();
+  const head=put(panel,'div','','lobbyHeading');
+  put(head,'h2','Game lobby');
+  put(head,'strong',ready+' / '+s.cast.length+' ready','totals');
+  const status=put(panel,'p','','roomPrompt');
+  if(s.practiceOpen)status.textContent='Practice • Buzz in now!';
+  else if(s.practiceWinner)status.textContent=s.practiceWinner+' won the practice buzz!';
+  else if(!s.cast.length)status.textContent='Waiting for players';
+  else if(!s.balanced)status.textContent='Balance the teams to start';
+  else if(s.allReady)status.textContent='Everyone’s ready!';
+  else if(online<s.cast.length)status.textContent=host?'Wait for offline players or remove them to start':'Waiting for players to reconnect';
+  else if(s.cast.length<2)status.textContent='Each team needs a player';
+  else status.textContent=online+' connected · '+(online-ready)+' waiting to ready up';
+
+  const teams=put(panel,'div','','teamLists');
+  for(let side=0;side<2;side++){
+    const group=put(teams,'section','',side?'blueTeam':'redTeam');
+    const members=s.cast.map((p,i)=>[p,i]).filter(([p])=>p[1]===side);
+    const title=put(group,'h3','');
+    put(title,'span',s.teams[side]);
+    put(title,'b',String(members.length));
+    if(!members.length)put(group,'small','Open seats');
+    for(const [[name,,online,,ready],i] of members){
+      const row=put(group,'div','','lobbyPlayer');
+      if(window.lobbyFace){
+        const pic=host?window.hostPortrait(s,i):remoteFaces[i]??i%8;
+        window.lobbyFace(row,pic);
+      }
+      const label=put(row,'b',name);
+      const owner=s.hostName===name;
+      if(owner||s.name===name)put(label,'small',owner?(host?'You · Host':'Host'):'You','selfLabel');
+      put(row,'span',!online?'Offline':ready?'Ready':'Not ready',!online?'away':ready?'checked':'pending');
+      if(host&&!owner){
+        const kick=put(row,'button','×','alt');
+        kick.onclick=()=>window.removeSeat(s,i);
+        kick.setAttribute('aria-label','Remove '+name);
+      }
+    }
+  }
+  if(guests.length||s.connecting?.length){
+    const group=put(panel,'section','','guestList');
+    put(group,'h3','Joining or watching');
+    for(const number of s.connecting||[])put(group,'span','Guest '+number+' · Connecting…');
+    for(const number of guests){
+      put(group,'span','Guest '+number+(s.guest===number?' · You':''));
+    }
+  }
+  if(host&&s.cast.length>=2){
+    const shuffle=put(panel,'button','Shuffle teams','alt');
+    shuffle.onclick=window.shuffleSeats;
+    put(panel,'small','Random teams, at most one player apart. Anyone who moves must ready up again.');
+  }
+}
+
 function render(s){
   state=s;
+  drawRoster(s);
   if(window.showStage){
     window.showStage(s);
-    if(window.isScorekeeper)return;
+    if(window.isScorekeeper&&!s.name)return;
   }
   el('player').textContent=s.name?s.name+' / '+s.teams[s.team]:'';
   el('warning').textContent=s.warning||'';
@@ -68,9 +179,11 @@ function render(s){
   });
   const box=el('controls');
   if(s.stage==='lobby'&&!window.showStage){
-    el('status').textContent=s.practiceOpen?'Practice buzz is live!':s.practiceWinner?s.practiceWinner+' won the practice buzz!':s.cast.map(([name,,online,,ready])=>name+' · '+(!online?'Offline':ready?'Ready':'Waiting')).join(' / ');
+    el('score').replaceChildren();
+    el('meta').textContent='';
+    el('status').textContent='';
   }
-  const signature=[s.rev,s.name,s.buzz,s.mine,s.poll?.length,s.isReady,s.practiceOpen,s.stage==='lobby'?JSON.stringify(s.teams):''].join('/');
+  const signature=!s.name?JSON.stringify(['joining',s.teams,s.openSeats,s.stage==='lobby']):[s.rev,s.stage,s.name,s.team,s.buzz,s.mine,s.countdown,s.place,s.sent,s.retry,s.poll?.length,s.isReady,s.practiceOpen,s.stage==='lobby'?JSON.stringify(s.teams):''].join('/');
   if(last===signature)return;
   last=signature;
   const draft=box.querySelector('input')?.value;
@@ -86,23 +199,35 @@ function render(s){
     field.autocomplete='off';
     return field;
   }
-  const answer=value=>send({value,rev:s.rev,...(value===true?{face:window.getPortrait?.()}:{})});
+  const answer=(value,typed=false)=>window.isScorekeeper?window.hostAnswer(value):send({value,typed,rev:s.rev,...(value===true?{face:window.getPortrait?.()}:{})});
   if(!s.name){
-    if(s.stage!=='lobby'){put(box,'small','Watching • Join a team in the next lobby.');return;}
+    if(s.openSeats?.every(n=>n===0)){
+      put(box,'small','Both teams are full. You can watch here.');
+      return;
+    }
+    if(s.stage!=='lobby')put(box,'b','Join the game in progress');
     const name=input('Nickname',18);
     if(window.pickPlayer)window.pickPlayer(name);
     if(draft!=null)name.value=draft;
-    s.teams.forEach((t,team)=>action('Join '+t,()=>{
+    function takeSeat(team){
       if(!name.value.trim()){name.focus();return}
       send({name:name.value.trim(),team,face:window.getPortrait?.()});
-    },team?'mint':'coral'));
+    }
+    put(box,'small','Choose a team or get a spot on the smaller team.');
+    s.teams.forEach((t,team)=>{
+      if(s.openSeats?.[team]!==0)action('Join '+t,()=>takeSeat(team),team?'mint':'coral');
+    });
+    action('Pick for me',()=>takeSeat(-1),'alt');
     put(box,'small','For a shared display, leave this page open without joining.');
   }else if(s.stage==='lobby'){
     if(s.practiceOpen)action('Practice buzz',()=>answer('practice'),'buzz');
     action(s.isReady?'Cancel ready':'Ready up',()=>answer(!s.isReady),s.isReady?'alt':'mint');
-    if(!s.isReady&&window.pickPlayer)window.pickPlayer(null);
-    const help=window.pickPlayer?'Choose your portrait, then tap Ready up.':'Tap Ready up when you are ready to play.';
-    put(box,'small',s.isReady?'Ready! Waiting for the host.':help);
+    if(!s.isReady){
+      action('Switch to '+s.teams[1-s.team],()=>answer('switch'),'alt');
+      if(window.pickPlayer&&!window.isScorekeeper)window.pickPlayer(null);
+    }
+    const help=window.isScorekeeper?'Join the buzzer race and answer here on your own turn.':window.pickPlayer?'Choose your portrait, then tap Ready up.':'Tap Ready up when you are ready to play.';
+    put(box,'small',s.isReady?(window.isScorekeeper?'You’re ready. Start when everyone is here.':'Ready! Waiting for the host.'):help);
   }else if(s.stage==='poll'){
     if(!s.poll.length){put(box,'small','Votes saved for this game.');return;}
     const fields=s.poll.map(q=>input(q,32));
@@ -111,6 +236,8 @@ function render(s){
       if(empty)empty.focus();
       else answer(fields.map(f=>f.value));
     });
+  }else if(s.countdown){
+    if(!window.showStage)put(box,'div',s.countdown,'countIn');
   }else if(s.buzz)action('Buzz in',event=>{
     event.currentTarget.disabled=true;
     answer('buzz');
@@ -118,39 +245,93 @@ function render(s){
   else if(s.mine&&s.stage==='choice'){
     action('Play',()=>answer('play'));
     action('Pass',()=>answer('pass'));
-  }else if(s.mine&&!s.sent){
+  }else if(s.place&&s.sent&&!s.mine){
+    put(box,'p','Answer saved • '+(s.place-1)+' ahead of you','queueNote');
+  }else if((s.mine||s.place)&&!s.sent){
+    if(s.retry)put(box,'p','Already guessed! Try another answer. You keep your turn.','queueNote');
+    else if(s.place)put(box,'p',s.mine?'You’re up!':'#'+s.place+' in line • Send your guess now','queueNote');
     const field=input('Your guess',60);
-    const submit=()=>{if(field.value.trim())answer(field.value)};
+    if(s.place && draft && !s.retry)field.value=draft;
+    const submit=()=>{if(field.value.trim())answer(field.value,true)};
     field.onkeydown=e=>{if(e.key==='Enter')submit()};
-    action('Send to host',submit);
-  }else if(s.mine&&s.sent)put(box,'small','Waiting for the host to judge.');
+    action(window.isScorekeeper?'Submit answer':'Send to host',submit);
+  }else if(s.mine&&s.sent&&!window.isScorekeeper)put(box,'small','Waiting for the host to judge.');
 
 }
 function connect(){
-  socket=new WebSocket('ws://'+location.host+location.pathname+'/socket');
-  socket.onopen=()=>{
-    el('connection').textContent='';
-    el('controls').inert=false;
-    if(token)send({token});
-  };
-  socket.onmessage=e=>{
-    const data=JSON.parse(e.data);
-    if(data.token){
-      token=data.token;
-      try{sessionStorage.setItem(key,token)}catch{}
-    }else if(!token||data.name||data.warning||data.removed){
-      if(!data.name){
-        token='';
-        try{sessionStorage.removeItem(key)}catch{}
-      }
-      render(data);
+  // Each room has a private, random seat token. Reopening the plain invitation
+  // in this browser can recover it even after the original tab has closed.
+  try{token=localStorage.getItem(key)||token}catch{}
+  function remember(value){
+    for(const storage of ['sessionStorage','localStorage']){
+      try{
+        if(value)window[storage].setItem(key,value);
+        else if(window[storage].getItem(key)===token)window[storage].removeItem(key);
+      }catch{}
+    }
+    token=value;
+  }
+  const invite=location.origin+location.pathname;
+  const panel=put(document.body,'details','');
+  panel.id='localInvite';
+  document.querySelector('header').after(panel);
+  put(panel,'summary','Invite players');
+  const field=put(put(panel,'label','Room link'),'input','');
+  field.readOnly=true;
+  field.value=invite;
+  field.onclick=()=>field.select();
+  const tip=put(panel,'small','Players need to be on the host’s Wi-Fi.');
+  const share=put(panel,'button','Share link');
+  share.onclick=async()=>{
+    if(navigator.share){
+      try{await navigator.share({title:'Poll Party',url:invite});return}
+      catch(error){if(error.name==='AbortError')return}
+    }
+    try{
+      await navigator.clipboard.writeText(invite);
+      share.textContent='Link copied';
+    }catch{
+      field.focus();
+      field.select();
+      tip.textContent='Hold the selected link and choose Copy.';
     }
   };
-  socket.onclose=e=>{
+
+  let stopped=false,reconnect;
+  function open(){
+    if(stopped||socket?.readyState===0||socket?.readyState===1)return;
+    clearTimeout(reconnect);
+    const current=socket=new WebSocket('ws://'+location.host+location.pathname+'/socket');
     el('controls').inert=true;
-    el('connection').textContent=e.code===4001?'You joined in another tab.':'Reconnecting… Keep the host awake and stay on Wi-Fi.';
-    if(e.code!==4001)setTimeout(connect,1500);
-  };
+    current.onopen=()=>{
+      last='';
+      if(token)send({token});
+    };
+    current.onmessage=e=>{
+      if(current!==socket)return;
+      const data=JSON.parse(e.data);
+      if(data.token){
+        remember(data.token);
+        return;
+      }
+      // The host sends a spectator snapshot before processing our resume.
+      if(token&&!data.name&&!data.warning&&!data.removed)return;
+      if(!data.name&&token)remember('');
+      el('connection').textContent='';
+      el('controls').inert=false;
+      render(data);
+    };
+    current.onclose=e=>{
+      if(current!==socket)return;
+      el('controls').inert=true;
+      stopped=e.code===4001;
+      el('connection').textContent=stopped?'You joined in another tab.':'Reconnecting… Keep the host awake and stay on Wi-Fi.';
+      if(!stopped)reconnect=setTimeout(open,1500);
+    };
+  }
+  window.addEventListener('online',open);
+  window.addEventListener('pageshow',open);
+  open();
 }
 connect();
 </script>

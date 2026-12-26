@@ -51,11 +51,11 @@ nav,.showhead{display:flex;align-items:center;justify-content:space-between;gap:
  background:linear-gradient(#5e8eff 0%,#2460e6 55%,#1542b6);box-shadow:0 5px #0b266d,0 9px 16px #0006,inset 0 2px #fff6;
 }
 .menu button:first-child{background:linear-gradient(#ffdf68,#ffb02e 62%,#ff951e);box-shadow:0 5px #b75007,0 9px 16px #0006,inset 0 2px #fff6;color:#3a1d09}
-.menu button:last-child{background:linear-gradient(#5af0dc,#22d5c8 60%,#18b8ba);color:#042944;box-shadow:0 5px #057591,0 9px 16px #0006,inset 0 2px #fff6}
+.menu #openJoin{background:linear-gradient(#5af0dc,#22d5c8 60%,#18b8ba);color:#042944;box-shadow:0 5px #057591,0 9px 16px #0006,inset 0 2px #fff6}
 .menu button:after{content:'›';font:800 36px/1 Arial;margin-left:auto}
 .menu i{width:51px;height:51px;display:grid;place-items:center;background:#07164233;border:1px solid #fff8;border-radius:50%;font:800 30px/1 Georgia;flex:none}
 .menu small{font-size:clamp(14px,3.4vw,16px);font-weight:650;letter-spacing:0;color:inherit;margin-top:5px;line-height:1.25}
-#joinPanel,details,dialog,#controls:not(:empty),#room{
+#joinPanel,details,dialog,#controls:not(:empty),#host:not(:empty),#room{
  background:linear-gradient(156deg,#182d68f5,#0a123ff5);border:1px solid #6482c8;
  box-shadow:inset 0 1px #afdcff40,0 9px 32px #01032066;
  border-radius:22px;padding:17px;
@@ -87,6 +87,18 @@ h2{line-height:1.15;margin:9px 0 16px}
 .showhead{max-width:1100px;margin:auto;padding:5px 2px 12px;font-weight:800}
 .showhead strong{font-size:30px;color:#ffdf66;letter-spacing:-1.2px}
 .showhead span{color:#fcdf92;font-size:1rem}
+#game #invitePlayers{
+ display:inline-flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 10px;
+ width:auto;max-width:100%;padding:9px 14px;min-height:44px;font-size:.93rem;border-radius:24px;
+}
+#game .showhead #invitePlayers{margin:0}
+#inviteCode{font:800 .95em/1 monospace;letter-spacing:.08em;color:var(--gold);user-select:all}
+.roomInvite strong{display:block;color:var(--gold);letter-spacing:.08em;font-size:1.65rem;user-select:all}
+.roomInvite canvas{max-width:100%;height:auto!important;border-radius:12px;margin:10px auto 0}
+.roomInvite p{margin:4px auto 9px}
+.roomInvite small[role="status"]{color:var(--mint);padding-top:9px}
+.roomInvite small:empty{display:none}
+.roomInvite input{font-size:1rem;font-weight:500}
 .arena{display:grid;grid-template-columns:23% 54% 23%;grid-template-areas:"left middle right" "board board board";align-items:end;margin:0 auto;max-width:790px}
 .center{grid-area:middle;height:clamp(118px,19svh,190px);overflow:hidden}
 .center img{width:100%;height:110%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 8px #070c41)}
@@ -122,6 +134,7 @@ h2{line-height:1.15;margin:9px 0 16px}
 .board p{margin-bottom:0;font-weight:bold}
 .meter{display:flex;align-items:center;justify-content:space-between;margin:10px auto;gap:4px;font-size:.88rem}
 .meter strong{color:var(--gold);font-size:1.12rem}
+.lastMiss{margin:8px auto;text-align:center;font-weight:800;color:#ffb8ba}
 .marks{display:flex;gap:4px}
 .marks b{border:1px solid #8797cf;background:#070c35;color:#8091c8;border-radius:6px;width:25px;font:bold 24px/24px system-ui}
 .marks b.on{background:#d0223e;color:white;border-color:#ff878f}
@@ -138,13 +151,13 @@ h2{line-height:1.15;margin:9px 0 16px}
 #signal.incorrect{background:#d42042;box-shadow:0 0 40px #ff5353}
 .flip{animation:turnTile .58s cubic-bezier(.27,.78,.27,1.2) both}
 @keyframes turnTile{0%{transform:rotateX(93deg);color:transparent}65%{transform:rotateX(-11deg)}100%{transform:rotateX(0)}}
-#room,#controls,#relaySettings,#leave,#studio>small{max-width:660px;margin:14px auto}
+#room,#host,#controls,#relaySettings,#leave,#studio>small{max-width:660px;margin:14px auto}
 #room{padding:14px}#room strong{font-size:1.5rem;letter-spacing:.14em;color:var(--gold)}
 #qr{display:block;max-width:100%;margin:12px auto;border-radius:12px}
-#controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
-#controls>*{flex:1 1 100%;margin:0}
+#host,#controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+#host>*,#controls>*{flex:1 1 100%;margin:0}
 #controls button{margin:2px 0 5px}
-#controls button.coral,#controls button.mint,#controls button.alt{flex-basis:43%}
+#host button.coral,#host button.mint,#host button.alt,#controls button.coral,#controls button.mint,#controls button.alt{flex-basis:43%}
 #controls button.buzz{font-size:2rem;border-radius:45px;min-height:100px;background:linear-gradient(#ff8960,#ff4646);color:white;box-shadow:0 6px #9c213a}
 #controls a,#controls small{margin:6px;color:#d4d9ff}
 #leave{display:block}
@@ -292,3 +305,39 @@ body.large #game button,body.large .menu small,body.large .tile{font-size:1.05em
   #game .tiles .tile.known b{min-height:32px}
   #controls{padding:12px}
 }
+
+#game[data-phase="lobby"] #studio:empty{display:none}
+#game #room:has(canvas){max-width:840px;padding:14px 18px}
+#game #room:has(canvas)>p{margin:5px auto;font-size:.93rem}
+#game #room:has(canvas)>strong{font-size:1.7rem;letter-spacing:.16em;color:var(--gold)}
+#game #room:has(canvas)>button{max-width:310px}
+#game[data-phase="lobby"] #controls{max-width:840px}
+#game[data-phase="lobby"] #controls button.mint,#game[data-phase="lobby"] #controls button.coral{flex:1 1 42%}
+#game[data-phase="lobby"] #controls .chooser{min-width:0}
+#game #room:has(canvas) details{padding:0;background:transparent;border:none;box-shadow:none;margin:4px auto}
+#game #room:has(canvas) summary{font-size:1rem}
+
+#game[data-phase="lobby"] .mySeat{font-size:1.12rem;font-weight:800;text-shadow:0 2px 4px #080b31;background:#0a143beb;border-radius:12px;max-width:390px;margin:auto;padding:10px;overflow-wrap:anywhere}
+#game #room:has(canvas){display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+#game #room:has(canvas)>small,#game #room:has(canvas)>strong{grid-column:1}
+#game #room:has(canvas)>p,#game #room:has(canvas) .roomHealth{grid-column:1/-1}
+#game #room:has(canvas)>button{grid-column:2;grid-row:1/4;margin:auto;min-height:48px;font-size:1rem;padding:10px}
+#game #room:has(canvas) details{grid-column:1/-1}
+#game #room:has(canvas)>p:empty,#game #room:has(canvas) .roomHealth:empty{display:none}
+#game #room:has(canvas) summary{padding:6px;text-align:center}
+#game #room:has(canvas)>p{color:#cfdbff;font-size:.91rem}
+#game #room:has(canvas)>strong{color:#ffe396;letter-spacing:.09em;overflow-wrap:anywhere}
+#game #room:has(canvas) small{font-size:.86rem}
+#game #room:has(canvas) #qr{display:block;margin:12px auto}
+@media(max-width:480px){
+  #game #room:has(canvas){padding:11px;column-gap:10px}
+  #game #room:has(canvas)>strong{font-size:1.3rem;letter-spacing:.05em}
+  #game #room:has(canvas)>button{font-size:.93rem;padding:6px}
+}
+
+#game #host:empty{display:none}
+#game[data-phase="lobby"] #host{max-width:840px}
+#game #host>button{margin:0 0 5px}
+#game #host a{color:#e1edff;padding:8px;overflow-wrap:anywhere}
+#game #host h2{font-size:1.16rem;text-align:left}
+#lobbyRoster .lobbyPlayer .selfLabel{margin:0 0 0 5px;display:inline;color:#cadbff}

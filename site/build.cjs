@@ -10,6 +10,8 @@ execFileSync(dart,['compile','js','-O2','--no-source-maps','site/engine.dart','-
 fs.rmSync(out+'game.js.deps',{force:true});
 const remote=fs.readFileSync('assets/remote.html','utf8');
 const style=remote.split('<style>')[1].split('</style>')[0];
+const lobbyStyle=style.slice(style.indexOf('#lobbyRoster['));
+if(!lobbyStyle.includes('.lobbyPlayer'))throw Error('Shared lobby styles missing');
 const body=remote.split('</style>')[1].split('<script>')[0];
 const controls=remote.split('<script>')[1].split('function connect(){')[0]
   .replace('const key=', 'let key=')
@@ -27,7 +29,7 @@ for(const width of [180,192,512]){
   const file='icon-'+width+'.png';
   fs.copyFileSync('site/'+file,out+file);
 }
-const index=fs.readFileSync('site/index.html','utf8').replace('/*ARENA*/',fs.readFileSync('site/arena.css','utf8')).replace('<!--PLAYER-->',body);
+const index=fs.readFileSync('site/index.html','utf8').replace('/*ARENA*/',fs.readFileSync('site/arena.css','utf8')+lobbyStyle).replace('<!--PLAYER-->',body);
 const worker=fs.readFileSync('site/sw.js','utf8');
 const hash=createHash('sha256').update(index).update(worker);
 for(const file of fs.readdirSync(out).sort()){

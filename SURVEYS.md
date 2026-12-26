@@ -1,484 +1,492 @@
-# Poll Party • Host answer key
+# Episode answer key
+
+The prompts use original wording. The linked US Family Feud recaps by Game Show Newsnet supply the survey topics, answer groups and reported counts. Selected groups are shortened for family play. Reported votes and game points are shown separately.
 
-For the scorekeeper. Players should wait until the board is revealed.
+## 1. What could you inflate or play by blowing into it?
 
-Each row shows an answer and the observed survey value in parentheses. The unit appears beside the source. Points in the app depend on the answer’s rank. Similar questions may use the same responses. Where there are many choices the board shows up to six leading entries.
+Party supplies · [Reported votes 11/17/2010](https://www.gameshownewsnet.com/shortshots/111710.html)
 
-FiveThirtyEight data was filtered, counted, relabeled and ranked under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Gallup figures are historical US percentages. [Method and sources](README.md)
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Balloon | 44 | 40 |
+| Horn/Instrument | 28 | 30 |
+| Whistle | 15 | 20 |
+| Breathalyzer | 4 | 10 |
 
-## 1. What takes center stage at Thanksgiving dinner?
+## 2. Which foods do people associate with wealth?
 
-Holidays · responses · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv)
+Fine dining · [Reported votes 05/01/2012](https://www.gameshownewsnet.com/shortshots/050112.html)
 
-- Turkey (859)
-- Ham/Pork (29)
-- Tofurkey (20)
-- Chicken (12)
-- Roast beef (11)
-- Turducken (3)
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Caviar | 84 | 40 |
+| Lobster | 7 | 30 |
+| Shrimp | 3 | 15 |
+| Steak | 3 | 15 |
+
+## 3. What kind of job could leave you sore after a shift?
 
-## 2. How do people cook their Thanksgiving main dish?
+Working life · [Reported votes 09/29/2011](https://www.gameshownewsnet.com/shortshots/092911.html)
 
-Holidays · responses · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv)
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Construction | 38 | 70 |
+| Athlete | 15 | 60 |
+| Trainer/PE teacher | 8 | 50 |
+| Lumberjack | 5 | 40 |
+| Bull rider | 4 | 30 |
+| Delivery/Mail | 3 | 15 |
+| Landscaper/Gardener | 3 | 15 |
 
-- Baked (481)
-- Roasted (378)
-- Fried (47)
+## 4. Where are you likely to find crabs?
 
-## 3. What kind of cranberry sauce makes it to the table?
+Animals · [Reported votes 09/29/2011](https://www.gameshownewsnet.com/shortshots/092911.html)
 
-Holidays · responses · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv)
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Beach/Water | 75 | 40 |
+| Restaurant | 14 | 30 |
+| Grocery store | 4 | 20 |
+| Pet store | 2 | 10 |
 
-- Canned (502)
-- Homemade (301)
-- None (146)
+## 5. What belongs on a yearly maintenance checklist?
 
-## 4. How far do people go for Thanksgiving?
+Upkeep · [Reported votes 11/24/2011](https://www.gameshownewsnet.com/shortshots/112411.html)
 
-Holidays · responses · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv)
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Car | 54 | 50 |
+| Heater/Furnace | 15 | 35 |
+| Air conditioner | 15 | 35 |
+| Teeth | 3 | 20 |
+| Lawn mower | 2 | 10 |
 
-- Stay home (396)
-- In town (276)
-- A short drive (197)
-- Long drive or flight (82)
+## 6. What might both an elderly man and an aging dog do often?
 
-## 5. What age limit did families set for the Thanksgiving kids’ table?
+Animals · [Reported votes 11/24/2011](https://www.gameshownewsnet.com/shortshots/112411.html)
 
-Holidays · responses · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv)
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Sleep/Snore | 48 | 60 |
+| Bathroom trips | 15 | 45 |
+| Scratch | 15 | 45 |
+| Pass gas | 11 | 30 |
+| Drool | 2 | 15 |
+| Whine | 2 | 15 |
 
-- 10 or younger (518)
-- 21 or older (165)
-- 12 (82)
-- 13 (41)
-- 14 (33)
-- 16 (31)
+## 7. What would a professional dog walker dislike about the job?
 
-## 6. Name a popular Thanksgiving side dish.
+Working life · [Reported votes 05/24/2011](https://www.gameshownewsnet.com/shortshots/052411.html)
 
-Holidays · selections · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv)
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Picking up poop | 79 | 60 |
+| Walking | 4 | 40 |
+| Big dogs | 4 | 40 |
+| Low pay | 4 | 40 |
+| Weather | 3 | 20 |
+| Smell | 2 | 10 |
 
-- Mashed potatoes (817)
-- Rolls/biscuits (766)
-- Green beans/green bean casserole (686)
-- Yams/sweet potato casserole (631)
-- Corn (464)
-- Carrots (242)
+## 8. Where would a noisy burp get you embarrassed looks?
 
-## 7. Name a popular Thanksgiving kind of pie.
+Manners · [Reported votes 05/01/2015](https://gameshownewsnet.com/shortshots/050115.html)
 
-Holidays · selections · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv)
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Church/Synagogue | 48 | 70 |
+| Restaurant | 21 | 60 |
+| Work/Meeting | 8 | 50 |
+| Wedding | 5 | 40 |
+| Movie theater | 4 | 30 |
+| Funeral | 3 | 15 |
+| Library | 3 | 15 |
 
-- Pumpkin (729)
-- Apple (514)
-- Pecan (342)
-- Sweet Potato (152)
-- Chocolate (133)
-- Cherry (113)
+## 9. Finish the phrase “take out” with something people actually take out.
 
-## 8. Name a popular Thanksgiving dessert besides pie.
+Everyday life · [Reported votes 05/01/2015](https://gameshownewsnet.com/shortshots/050115.html)
 
-Holidays · selections · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/thanksgiving-2015/thanksgiving-2015-poll-data.csv)
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Food/Chinese food | 61 | 40 |
+| Trash | 31 | 30 |
+| Money/Loan | 4 | 20 |
+| Dog/Pet | 2 | 10 |
 
-- Ice cream (266)
-- Cookies (204)
-- Cheesecake (191)
-- Brownies (128)
-- Apple cobbler (110)
-- Peach cobbler (103)
+## 10. What would Grandma pack first for a sudden move away from home?
 
-## 9. How do steak eaters like their steak cooked?
+Family · [Reported votes 02/25/2015](https://www.gameshownewsnet.com/shortshots/022515.html)
 
-Dinner · responses · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/steak-survey/steak-risk-survey.csv)
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Money/Purse | 25 | 60 |
+| Dentures | 11 | 50 |
+| Family photos | 9 | 40 |
+| Pet | 8 | 30 |
+| Cane/Walker | 7 | 20 |
+| Bible | 6 | 10 |
 
-- Medium rare (166)
-- Medium (132)
-- Medium Well (75)
-- Well (36)
-- Rare (23)
+## 11. What would you reach for tweezers to get rid of?
 
-## 10. How often do people recline their seat on a flight?
+First aid · [Reported votes 10/29/2012](https://www.gameshownewsnet.com/shortshots/102912.html)
 
-Flying · responses · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/flying-etiquette-survey/flying-etiquette.csv)
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Hair/Eyebrows | 59 | 40 |
+| Splinter | 36 | 30 |
+| Hangnail | 2 | 15 |
+| Tick | 2 | 15 |
+
+## 12. Complete a familiar saying that begins with “walk the …”
 
-- Once in a while (257)
-- Usually (175)
-- Never (171)
-- Always (137)
-- About half the time (118)
+Expressions · [Reported votes 10/12/2010](https://www.gameshownewsnet.com/shortshots/101210.html)
 
-## 11. Who gets the two armrests in a row of three seats?
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Line | 41 | 40 |
+| Dog | 26 | 30 |
+| Walk | 24 | 20 |
+| Plank | 6 | 10 |
 
-Flying · responses · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/flying-etiquette-survey/flying-etiquette.csv)
+## 13. What could a child sitting on Santa’s lap do to ruin his day?
 
-- Share them (587)
-- Middle seat (119)
-- First come, first served (87)
-- Aisle and window (18)
+Christmas · [Reported votes 10/12/2010](https://www.gameshownewsnet.com/shortshots/101210.html)
 
-## 12. On a six-hour flight, how many times is it OK to get up from a window seat?
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Bathroom accident | 62 | 50 |
+| Tug his beard | 13 | 40 |
+| Cry/Scream | 10 | 30 |
+| Throw up | 8 | 20 |
+| Pass gas | 2 | 10 |
 
-Flying · responses · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/flying-etiquette-survey/flying-etiquette.csv)
+## 14. What familiar words or sayings include the word “dog” or “dawg”?
 
-- Three (296)
-- Twice (277)
-- Four (111)
-- Over five (91)
-- Once (67)
-- Never (13)
+Phrases · [Reported votes 10/11/2011](https://www.gameshownewsnet.com/shortshots/101111.html)
 
-## 13. How do people usually get the weather forecast?
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Doggone it | 19 | 60 |
+| Hot dog | 18 | 50 |
+| In the doghouse | 7 | 40 |
+| Dog days | 5 | 20 |
+| What’s up dawg | 5 | 20 |
+| Who let the dogs out | 5 | 20 |
 
-Weather · responses · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/weather-check/weather-check.csv)
+## 15. Which detail on your birth certificate would shock you if it turned out to be wrong?
 
-- Built-in weather app (213)
-- Local TV news (189)
-- Specific app or website (175)
-- The Weather Channel (139)
-- Web search (130)
-- Newspaper (32)
+Records · [Reported votes 10/11/2011](https://www.gameshownewsnet.com/shortshots/101111.html)
 
-## 14. Why might a couple sleep in different beds?
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Parents/Names | 68 | 40 |
+| Birth date | 22 | 30 |
+| Sex | 7 | 20 |
+| Race | 3 | 10 |
 
-Sleep · selections · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/sleeping-alone-data/sleeping-alone-data.csv)
+## 16. What sets a frog’s behavior or life cycle apart from a person’s?
 
-- Snoring (220)
-- Illness (126)
-- Different schedules (78)
-- Argument (74)
-- Bathroom trips (58)
-- Child needs a parent (55)
+Nature · [Reported votes 11/05/2009](https://www.gameshownewsnet.com/shortshots/110509.html)
 
-## 15. Where might someone sleep when a couple sleeps apart at home?
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Croak/Ribbit | 40 | 60 |
+| Hop/Leap | 31 | 50 |
+| Eat bugs | 18 | 40 |
+| Start as a tadpole | 3 | 25 |
+| Sit on lily pads | 3 | 25 |
+| Dig in mud | 2 | 10 |
 
-Sleep · responses · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/sleeping-alone-data/sleeping-alone-data.csv)
+## 17. What are parents eager for their kids to finally get out of?
 
-- Another bedroom (185)
-- Sofa or chair (149)
-- Usual bed (106)
-- Second bed in same room (12)
-- Bedroom floor (3)
+Growing up · [Reported votes 05/02/2013](https://www.gameshownewsnet.com/shortshots/050213.html)
 
-## 16. Which states did people put in the US Midwest?
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Home | 36 | 40 |
+| Diapers | 35 | 30 |
+| School/College | 21 | 20 |
+| Teen years/Puberty | 4 | 10 |
 
-Geography · selections · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/region-survey/MIDWEST.csv)
+## 18. Where did surveyed men say they would dread staying overnight?
 
-- Iowa (1986)
-- Illinois (1954)
-- Indiana (1825)
-- Wisconsin (1649)
-- Kansas (1622)
-- Nebraska (1582)
+Travel · [Reported votes 05/02/2013](https://www.gameshownewsnet.com/shortshots/050213.html)
 
-## 17. Which states did people put in the US South?
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| In-laws | 20 | 60 |
+| Jail/Prison | 19 | 50 |
+| Hospital | 12 | 40 |
+| Office/Work | 8 | 30 |
+| Campsite | 7 | 15 |
+| Couch | 7 | 15 |
 
-Geography · selections · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/region-survey/SOUTH.csv)
+## 19. What did single women find off-putting when their dinner date got the check?
 
-- Georgia (2276)
-- Alabama (2247)
-- Louisiana (2115)
-- Mississippi (2097)
-- South Carolina (2043)
-- Florida (1793)
+Dining · [Reported votes 05/02/2013](https://www.gameshownewsnet.com/shortshots/050213.html)
 
-## 18. Which of the first six Star Wars films did viewers rank first?
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Split the check | 37 | 70 |
+| Make me pay | 25 | 60 |
+| Complain | 14 | 50 |
+| Leave without paying | 9 | 40 |
+| No tip | 6 | 25 |
+| Study the bill | 6 | 25 |
+| Calculate the tip | 3 | 10 |
 
-Movies · rankings · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/star-wars-survey/StarWars.csv)
+## 20. What do some people enjoy hot while others prefer it cold?
 
-- The Empire Strikes Back (289)
-- A New Hope (204)
-- Return of the Jedi (146)
-- The Phantom Menace (129)
-- Revenge of the Sith (36)
-- Attack of the Clones (32)
+Preferences · [Reported votes 04/23/2019](https://www.gameshownewsnet.com/shortshots/042319.html)
 
-## 19. Which of the first six Star Wars films did viewers rank last?
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Drinks/Coffee | 63 | 40 |
+| Food/Pizza | 22 | 30 |
+| Weather | 8 | 20 |
+| Shower | 6 | 10 |
 
-Movies · rankings · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/star-wars-survey/StarWars.csv)
+## 21. What is usually better left closed?
 
-- Revenge of the Sith (217)
-- The Phantom Menace (168)
-- A New Hope (161)
-- Return of the Jedi (145)
-- Attack of the Clones (102)
-- The Empire Strikes Back (41)
+Everyday life · [Reported votes 11/12/2010](https://www.gameshownewsnet.com/shortshots/111210.html)
 
-## 20. Which Star Wars characters got the most strongly positive votes?
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Mouth | 80 | 40 |
+| Door | 8 | 30 |
+| Fridge | 4 | 15 |
+| Zipper | 4 | 15 |
+
+## 22. Where did women say they went on the day of the Super Bowl?
 
-Movies · ratings · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/star-wars-survey/StarWars.csv)
+Sports · [Reported votes 11/12/2010](https://www.gameshownewsnet.com/shortshots/111210.html)
 
-- Han Solo (610)
-- Yoda (605)
-- Obi-Wan (591)
-- R2-D2 (562)
-- Luke Skywalker (552)
-- Leia (547)
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Shopping/Mall | 61 | 60 |
+| Home/Another room | 13 | 50 |
+| Friend’s home | 7 | 40 |
+| Watch party | 6 | 30 |
+| Mom’s house | 4 | 20 |
+| Bar | 3 | 10 |
+
+## 23. Which party game might take ages to finish at a retirement home?
 
-## 21. Which Star Wars characters got the most strongly negative votes?
+Party games · [Reported votes 05/13/2015](https://www.gameshownewsnet.com/shortshots/051315.html)
 
-Movies · ratings · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/star-wars-survey/StarWars.csv)
-
-- Jar Jar (204)
-- Darth Vader (149)
-- Palpatine (124)
-- Boba Fett (45)
-- Anakin (39)
-- Padmé (34)
-
-## 22. Name a Star Wars character with lots of “unfamiliar” ratings.
-
-Movies · ratings · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/star-wars-survey/StarWars.csv)
-
-- Padmé (164)
-- Palpatine (156)
-- Lando (148)
-- Boba Fett (132)
-- Jar Jar (109)
-- Anakin (52)
-
-## 23. Name a country worldwide whose cuisine got lots of five-star votes.
-
-World food · five-star votes · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/food-world-cup/food-world-cup-data.csv)
-
-- Italy (607)
-- United States (404)
-- Mexico (366)
-- France (265)
-- Thailand (242)
-- Japan (236)
-
-## 24. Name a country in Europe whose cuisine got lots of five-star votes.
-
-World food · five-star votes · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/food-world-cup/food-world-cup-data.csv)
-
-- Italy (607)
-- France (265)
-- Greece (223)
-- Spain (166)
-- Germany (134)
-- Ireland (64)
-
-## 25. Name a country in Asia whose cuisine got lots of five-star votes.
-
-World food · five-star votes · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/food-world-cup/food-world-cup-data.csv)
-
-- Thailand (242)
-- Japan (236)
-- China (226)
-- India (216)
-- Vietnam (109)
-- South Korea (48)
-
-## 26. Name a country in South America whose cuisine got lots of five-star votes.
-
-World food · five-star votes · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/food-world-cup/food-world-cup-data.csv)
-
-- Brazil (69)
-- Argentina (47)
-- Chile (29)
-- Colombia (26)
-- Ecuador (19)
-- Uruguay (8)
-
-## 27. Name a chocolate candy that often won head-to-head votes.
-
-Candy · matchup win % · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/candy-power-ranking/candy-data.csv)
-
-- Reese's Peanut Butter cup (84.1803)
-- Reese's Miniatures (81.8663)
-- Twix (81.6429)
-- Kit Kat (76.7686)
-- Snickers (76.6738)
-- Reese's pieces (73.435)
-
-## 28. Name a fruity candy that often won head-to-head votes.
-
-Candy · matchup win % · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/candy-power-ranking/candy-data.csv)
-
-- Starburst (67.0376)
-- Skittles original (63.0851)
-- Sour Patch Kids (59.864)
-- Haribo Gold Bears (57.1197)
-- Nerds (55.354)
-- Skittles wildberry (55.1037)
-
-## 29. Name a caramel candy that often won head-to-head votes.
-
-Candy · matchup win % · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/candy-power-ranking/candy-data.csv)
-
-- Twix (81.6429)
-- Snickers (76.6738)
-- Milky Way (73.0996)
-- 100 Grand (66.9717)
-- Rolo (65.7163)
-- Milky Way Simply Caramel (64.3533)
-
-## 30. Name a peanut or almond candy that often won head-to-head votes.
-
-Candy · matchup win % · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/candy-power-ranking/candy-data.csv)
-
-- Reese's Peanut Butter cup (84.1803)
-- Reese's Miniatures (81.8663)
-- Snickers (76.6738)
-- Reese's pieces (73.435)
-- Reese's stuffed with pieces (72.8879)
-- Peanut butter M&M's (71.4651)
-
-## 31. Name a crispy rice or wafer candy that often won head-to-head votes.
-
-Candy · matchup win % · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/candy-power-ranking/candy-data.csv)
-
-- Twix (81.6429)
-- Kit Kat (76.7686)
-- 100 Grand (66.9717)
-- Nestle Crunch (66.4707)
-- Hershey's Krackel (62.2845)
-- Snickers Crisper (59.5293)
-
-## 32. Name a candy bar that often won head-to-head votes.
-
-Candy · matchup win % · [FiveThirtyEight](https://raw.githubusercontent.com/fivethirtyeight/data/master/candy-power-ranking/candy-data.csv)
-
-- Twix (81.6429)
-- Kit Kat (76.7686)
-- Snickers (76.6738)
-- Milky Way (73.0996)
-- Nestle Butterfinger (70.7356)
-- 3 Musketeers (67.6029)
-
-## 33. Which seasons did Americans love most in 2005?
-
-Calendar · Gallup 2005 US % · [Gallup](https://news.gallup.com/poll/16939/most-popular-season-coming-end.aspx)
-
-- Spring (36)
-- Fall (27)
-- Summer (25)
-- Winter (11)
-
-## 34. Name a top-four favorite month in the US in 2005.
-
-Calendar · Gallup 2005 US % · [Gallup](https://news.gallup.com/poll/16939/most-popular-season-coming-end.aspx)
-
-- May (14)
-- October (13)
-- June (12)
-- December (12)
-
-## 35. Name a top-three favorite day of the week in the US in 2005.
-
-Calendar · Gallup 2005 US % · [Gallup](https://news.gallup.com/poll/16939/most-popular-season-coming-end.aspx)
-
-- Friday (29)
-- Saturday (25)
-- Sunday (23)
-
-## 36. Which sports did Americans most like watching in 2008?
-
-Sports · Gallup 2008 US % · [Gallup](https://news.gallup.com/poll/4735/sports.aspx)
-
-- Football (41)
-- Baseball (10)
-- Basketball (9)
-- Ice hockey (4)
-- Soccer (3)
-- Auto racing (3)
-
-## 37. What could you inflate or play by blowing into it?
-
-Party supplies · Reported votes 11/17/2010 · [Episode recap](https://www.gameshownewsnet.com/shortshots/111710.html)
-
-- Balloon (44)
-- Horn (28)
-- Whistle (15)
-- Breathalyzer (4)
-
-## 38. What would you expect on a millionaire’s dinner menu?
-
-Fine dining · Reported votes 05/01/2012 · [Episode recap](https://www.gameshownewsnet.com/shortshots/050112.html)
-
-- Caviar (84)
-- Lobster (7)
-- Shrimp (3)
-- Steak (3)
-
-## 39. Which jobs leave your muscles aching by quitting time?
-
-Working life · Reported votes 09/29/2011 · [Episode recap](https://www.gameshownewsnet.com/shortshots/092911.html)
-
-- Construction (38)
-- Athlete (15)
-- Trainer (8)
-- Lumberjack (5)
-- Bull rider (4)
-- Delivery (3)
-
-## 40. Where could you spot a live crab or find one for sale?
-
-Animals · Reported votes 09/29/2011 · [Episode recap](https://www.gameshownewsnet.com/shortshots/092911.html)
-
-- Beach (75)
-- Restaurant (14)
-- Grocery store (4)
-- Pet store (2)
-
-## 41. What belongs on a yearly maintenance checklist?
-
-Upkeep · Reported votes 11/24/2011 · [Episode recap](https://www.gameshownewsnet.com/shortshots/112411.html)
-
-- Car (54)
-- Heater (15)
-- Air conditioner (15)
-- Teeth (3)
-- Lawn mower (2)
-
-## 42. Which habits might a senior dog share with an elderly person?
-
-Animals · Reported votes 11/24/2011 · [Episode recap](https://www.gameshownewsnet.com/shortshots/112411.html)
-
-- Sleep/Snore (48)
-- Bathroom trips (15)
-- Scratch (15)
-- Pass gas (11)
-- Drool (2)
-- Whine (2)
-
-## 43. What might make someone quit a job walking dogs?
-
-Working life · Reported votes 05/24/2011 · [Episode recap](https://www.gameshownewsnet.com/shortshots/052411.html)
-
-- Picking up poop (79)
-- Walking (4)
-- Big dogs (4)
-- Low pay (4)
-- Weather (3)
-- Smell (2)
-
-## 44. Where would a noisy burp get you embarrassed looks?
-
-Manners · Reported votes 05/01/2015 · [Episode recap](https://gameshownewsnet.com/shortshots/050115.html)
-
-- Church (48)
-- Restaurant (21)
-- Work (8)
-- Wedding (5)
-- Movie theater (4)
-- Funeral (3)
-
-## 45. Finish the phrase “take out” with something people actually take out.
-
-Everyday life · Reported votes 05/01/2015 · [Episode recap](https://gameshownewsnet.com/shortshots/050115.html)
-
-- Food (61)
-- Trash (31)
-- Money (4)
-- Dog (2)
-
-## 46. What would Grandma pack first for a sudden move away from home?
-
-Family · Reported votes 02/25/2015 · [Episode recap](https://www.gameshownewsnet.com/shortshots/022515.html)
-
-- Money/Purse (25)
-- Dentures (11)
-- Family photos (9)
-- Pet (8)
-- Cane (7)
-- Bible (6)
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Twister | 22 | 60 |
+| Monopoly | 18 | 50 |
+| Charades | 10 | 40 |
+| Hide and seek | 7 | 30 |
+| Beer pong | 5 | 20 |
+| Bingo | 4 | 10 |
+
+## 24. What task did women say they disliked but did anyway?
+
+Housework · [Reported votes 05/13/2015](https://www.gameshownewsnet.com/shortshots/051315.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Housecleaning | 65 | 40 |
+| Laundry/Ironing | 11 | 30 |
+| Cooking | 9 | 20 |
+| Shaving/Waxing | 4 | 10 |
+
+## 25. Which English word would make a good rhyme for “zoom”?
+
+Wordplay · [Reported votes 05/13/2015](https://www.gameshownewsnet.com/shortshots/051315.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Boom | 53 | 40 |
+| Room | 19 | 30 |
+| Broom | 16 | 20 |
+| Doom | 3 | 10 |
+
+## 26. Which comedian has earned a fortune making people laugh?
+
+Comedy · [Reported votes 10/11/2021](https://www.gameshownewsnet.com/shortshots/101121.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Steve Harvey | 20 | 60 |
+| Jerry Seinfeld | 13 | 50 |
+| Jim Carrey | 8 | 40 |
+| Chris Rock | 7 | 25 |
+| Jay Leno | 7 | 25 |
+| Adam Sandler | 5 | 10 |
+
+## 27. What do travelers forget to remove at an airport security checkpoint?
+
+Air travel · [Reported votes 10/11/2021](https://www.gameshownewsnet.com/shortshots/101121.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Belt | 35 | 40 |
+| Jewelry/Watch | 25 | 30 |
+| Shoes | 21 | 20 |
+| Glasses/Sunglasses | 5 | 10 |
+
+## 28. What might you spot poking out of a hole in the ground?
+
+Wildlife · [Reported votes 11/11/2011](https://www.gameshownewsnet.com/shortshots/111111.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Rabbit | 25 | 50 |
+| Mole | 12 | 35 |
+| Gopher | 12 | 35 |
+| Groundhog | 11 | 20 |
+| Snake | 10 | 10 |
+
+## 29. Which boy band, from any era, comes to mind first?
+
+Music · [Reported votes 11/11/2009](https://www.gameshownewsnet.com/shortshots/111109.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| NSYNC | 20 | 70 |
+| Backstreet Boys | 15 | 55 |
+| Jonas Brothers | 15 | 55 |
+| Beatles | 13 | 40 |
+| New Kids on the Block | 8 | 30 |
+| Boyz II Men | 5 | 20 |
+| Jackson 5 | 4 | 10 |
+
+## 30. After an operation, what might a careless surgeon have left inside the patient?
+
+Health · [Reported votes 11/11/2009](https://www.gameshownewsnet.com/shortshots/111109.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Sponge | 36 | 70 |
+| Scalpel/Knife | 16 | 60 |
+| Watch/Jewelry | 14 | 50 |
+| Gauze/Cotton | 11 | 40 |
+| Gloves | 5 | 30 |
+| Needle | 4 | 20 |
+| Forceps | 3 | 10 |
+
+## 31. Where would a seat right beside a restroom be especially unpleasant?
+
+Travel · [Reported votes 09/27/2021](https://www.gameshownewsnet.com/shortshots/092721.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Restaurant/Bar | 46 | 70 |
+| Plane | 25 | 60 |
+| Bus | 11 | 50 |
+| Theater/Cinema | 5 | 40 |
+| Sports event | 4 | 30 |
+| Doctor’s office | 2 | 15 |
+| Work | 2 | 15 |
+
+## 32. What big purchase would you love to make in your lifetime?
+
+Wish list · [Reported votes 09/27/2021](https://www.gameshownewsnet.com/shortshots/092721.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| House | 36 | 40 |
+| Car/RV | 32 | 30 |
+| Boat | 12 | 20 |
+| Swimming pool | 7 | 10 |
+
+## 33. During a scuffle at the North Pole, what might one of Santa’s elves grab to fight with?
+
+Christmas · [Reported votes 11/03/2021](https://www.gameshownewsnet.com/shortshots/110321.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Candy cane | 27 | 55 |
+| Toy/Bat | 27 | 55 |
+| Hammer/Tool | 10 | 40 |
+| Reindeer/Antlers | 8 | 30 |
+| Pointed shoes/Outfit | 7 | 20 |
+| Snowball/Ice | 6 | 10 |
+
+## 34. Which creature comes to mind when you picture a tail shaking?
+
+Animals · [Reported votes 11/03/2021](https://www.gameshownewsnet.com/shortshots/110321.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Dog | 67 | 60 |
+| Cat | 9 | 45 |
+| Bird/Peacock | 9 | 45 |
+| Snake | 3 | 25 |
+| Horse | 3 | 25 |
+| Squirrel | 2 | 10 |
+
+## 35. What might a husband do on Thanksgiving that would get him scolded by his wife?
+
+Thanksgiving · [Reported votes 11/17/2010](https://www.gameshownewsnet.com/shortshots/111710.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Watch TV/Football | 42 | 80 |
+| Eat/Snack | 14 | 65 |
+| Sleep | 14 | 65 |
+| Skip cleaning | 5 | 45 |
+| Carve badly | 5 | 45 |
+| Drink alcohol | 3 | 20 |
+| Burn the turkey | 3 | 20 |
+| Burp | 3 | 20 |
+
+## 36. Which country of manufacture would give you confidence in a purchase?
+
+Shopping · [Reported votes 02/25/2015](https://www.gameshownewsnet.com/shortshots/022515.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| USA | 73 | 40 |
+| Germany | 9 | 30 |
+| Switzerland | 5 | 20 |
+| Japan | 4 | 10 |
+
+## 37. What sort of trouble do people try to escape by talking their way out of it?
+
+Excuses · [Reported votes 09/29/2011](https://www.gameshownewsnet.com/shortshots/092911.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Lying | 42 | 40 |
+| Ticket | 38 | 30 |
+| Jail | 5 | 20 |
+| Cheating | 3 | 10 |
+
+## 38. What becomes tricky right after a dentist numbs your mouth?
+
+Health · [Reported votes 11/24/2011](https://www.gameshownewsnet.com/shortshots/112411.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Eating | 54 | 40 |
+| Talking | 18 | 30 |
+| Drinking | 13 | 20 |
+| Kissing | 12 | 10 |
+
+## 39. As the day winds down, what do you switch off?
+
+Bedtime · [Reported votes 05/24/2011](https://www.gameshownewsnet.com/shortshots/052411.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| Lights | 53 | 40 |
+| TV | 32 | 30 |
+| Computer | 9 | 20 |
+| Mind | 3 | 10 |
+
+## 40. Think of a common phrase or word starting with “high.” What comes next?
+
+Phrases · [Reported votes 05/01/2015](https://gameshownewsnet.com/shortshots/050115.html)
+
+| Group | Votes | Game points |
+| --- | ---: | ---: |
+| School | 21 | 60 |
+| Noon | 13 | 50 |
+| Five | 8 | 40 |
+| Time/Times | 7 | 30 |
+| Tide | 6 | 15 |
+| Way | 6 | 15 |
